@@ -15,23 +15,48 @@ def finding(severity: str, path: str, evidence: str, recommendation: str) -> dic
     }
 
 
+def instructions(lines):
+    """Yield (line_number, text), joining lines that end with a backslash."""
+    start, parts = 0, []
+    for number, line in enumerate(lines, 1):
+        stripped = line.strip()
+        if not stripped or stripped.startswith("#"):
+            continue
+        start = start or number
+        if stripped.endswith("\\"):
+            parts.append(stripped[:-1].strip())
+            continue
+        yield start, " ".join([*parts, stripped])
+        start, parts = 0, []
+    if parts:
+        yield start, " ".join(parts)
+
+
 def audit_dockerfile(path: Path) -> dict:
     lines = path.read_text(encoding="utf-8", errors="replace").splitlines()
     findings = []
     user_declared = False
     healthcheck_declared = False
 
-    for line_number, line in enumerate(lines, 1):
-        stripped = line.strip()
-        if not stripped or stripped.startswith("#"):
-            continue
+    stages = {"scratch"}
+
+    for line_number, line in instructions(lines):
         location = f"{path}:{line_number}"
-        instruction = stripped.split(None, 1)[0].upper()
-        argument = stripped.split(None, 1)[1] if " " in stripped else ""
+        words = line.split(None, 1)
+        instruction = words[0].upper()
+        argument = words[1] if len(words) > 1 else ""
 
         if instruction == "FROM":
-            image = argument.strip().split()[0]
-            if image.endswith(":latest") or ":" not in image:
+            parts = [word for word in argument.split() if not word.startswith("--")]
+            if not parts:
+                continue
+            image = parts[0]
+            earlier_stage = image.lower() in stages
+            if len(parts) >= 3 and parts[1].upper() == "AS":
+                stages.add(parts[2].lower())
+            # A colon before the last slash is a registry port, not a tag.
+            name = image.rsplit("/", 1)[-1]
+            if not earlier_stage and (image.endswith(":latest") or ("@" not in image and ":" not in name)):
                 findings.append(finding(
                     "medium",
                     location,
