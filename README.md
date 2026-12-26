@@ -1,29 +1,5 @@
 # ContainerLens
 
-ContainerLens is an offline Dockerfile risk auditor for local and CI use.
+Checks Dockerfiles for risky settings, offline or in CI.
 
-## Checks
-
-- Unpinned base images
-- Root runtime users
-- Remote `ADD` instructions
-- Download-and-pipe build commands
-- Sudo in build instructions
-- Missing `USER` and `HEALTHCHECK`
-
-## Usage
-
-```bash
-python3 container_lens.py Dockerfile
-python3 container_lens.py Dockerfile --json
-python3 container_lens.py examples/Dockerfile
-```
-
-ContainerLens reads files locally and does not execute container builds.
-
-## Development
-
-```bash
-python3 -m unittest test_container_lens.py
-python3 -m py_compile container_lens.py
-```
+**Why I built it:** To catch unsafe defaults before an image is built and shipped.
