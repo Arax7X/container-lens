@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.1.1
 
 - Commands split over several lines are checked
 - `--platform`, earlier build stages and registry ports no longer give wrong results
