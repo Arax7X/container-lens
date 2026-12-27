@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Settings such as `TOKEN_TTL` are no longer reported as secrets.
 - Suggests `--no-install-recommends`.
 - Flags `chmod 777`.
 - Flags `curl -k` and `--no-check-certificate`.

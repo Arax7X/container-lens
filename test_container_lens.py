@@ -113,6 +113,14 @@ class Apt(unittest.TestCase):
             report = container_lens.audit_dockerfile(path)
             self.assertIn("recommended", " ".join(f["evidence"] for f in report["findings"]))
 
+class Settings(unittest.TestCase):
+    def test_case(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "Dockerfile"
+            path.write_text("FROM a:1\nENV TOKEN_TTL=3600 PASSWORD_MIN_LENGTH=12\nUSER app\n", encoding="utf-8")
+            report = container_lens.audit_dockerfile(path)
+            self.assertNotIn("stores", " ".join(f["evidence"] for f in report["findings"]))
+
 
 if __name__ == "__main__":
     unittest.main()

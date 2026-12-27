@@ -74,7 +74,7 @@ def audit_dockerfile(path: Path) -> dict:
             for name, value in re.findall(r"([A-Za-z_][A-Za-z0-9_]*)=([^\s]+)", argument):
                 words = name.upper().split("_")
                 secret = {"PASSWORD", "PASSWD", "SECRET", "TOKEN", "APIKEY"} & set(words)
-                if secret and words[-1] not in {"FILE", "PATH", "NAME", "URL"} and not value.startswith(("$", '"$', '""')):
+                if secret and words[-1] not in {"FILE", "PATH", "NAME", "URL", "TTL", "EXPIRY", "EXPIRATION", "TIMEOUT", "LENGTH", "POLICY", "ENDPOINT", "DIR"} and not value.startswith(("$", '"$', '""')):
                     findings.append(finding(
                         "high",
                         location,
