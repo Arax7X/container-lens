@@ -31,3 +31,11 @@ python3 -m py_compile container_lens.py
 ## Newer checks
 
 Also flags secrets set with `ENV` or `ARG`, downloads that skip certificate checks, and `chmod 777`.
+
+## In pipelines
+
+```sh
+container-lens . --fail-on low
+```
+
+`--fail-on` sets the lowest severity that gives exit status 1: high (default), medium, low or never.
