@@ -136,7 +136,7 @@ def main() -> int:
             reports.append(audit_dockerfile(Path(name)))
     except OSError as error:
         print(f"Error: {error}", file=sys.stderr)
-        return 1
+        return 2
 
     if args.as_json:
         print(json.dumps(reports, indent=2))

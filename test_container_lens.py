@@ -71,6 +71,16 @@ class ContainerLensTests(unittest.TestCase):
         self.assertIn("No USER instruction declared",
                       self.evidence("FROM a:1 AS build\nUSER app\nFROM b:1\n"))
 
+    def test_unreadable_file_is_not_a_finding(self):
+        import contextlib, io, sys
+        old = sys.argv
+        sys.argv = ["container_lens", "does-not-exist"]
+        try:
+            with contextlib.redirect_stderr(io.StringIO()):
+                self.assertEqual(container_lens.main(), 2)
+        finally:
+            sys.argv = old
+
 
 if __name__ == "__main__":
     unittest.main()
