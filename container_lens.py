@@ -97,6 +97,13 @@ def audit_dockerfile(path: Path) -> dict:
                     "RUN downloads and pipes content to a shell",
                     "Verify downloaded content, use pinned artifacts, and avoid executing remote scripts.",
                 ))
+            if re.search(r"--no-check-certificate|\bcurl\b[^|;&]*\s(?:-[a-zA-Z]*k[a-zA-Z]*|--insecure)\b", argument):
+                findings.append(finding(
+                    "high",
+                    location,
+                    "RUN downloads without checking the certificate",
+                    "Fix the CA certificates instead of turning the check off.",
+                ))
             if re.search(r"\bsudo\b", argument, re.I):
                 findings.append(finding(
                     "medium",

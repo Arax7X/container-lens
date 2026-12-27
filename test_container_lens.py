@@ -89,6 +89,14 @@ class BakedSecret(unittest.TestCase):
             report = container_lens.audit_dockerfile(path)
             self.assertIn("stores API_TOKEN", " ".join(f["evidence"] for f in report["findings"]))
 
+class Insecure(unittest.TestCase):
+    def test_rule(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "Dockerfile"
+            path.write_text("FROM a:1\nRUN curl -sk https://x.test/a -o a\nUSER app\n", encoding="utf-8")
+            report = container_lens.audit_dockerfile(path)
+            self.assertIn("without checking", " ".join(f["evidence"] for f in report["findings"]))
+
 
 if __name__ == "__main__":
     unittest.main()
