@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- USER is judged on the final stage, and root:group counts as root
 - A base image given by a variable is no longer called unpinned
 - `HEALTHCHECK NONE` is reported as no health check
 - A download piped into sha256sum is no longer reported as running a script

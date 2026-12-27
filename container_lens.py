@@ -39,6 +39,7 @@ def audit_dockerfile(path: Path) -> dict:
     healthcheck_declared = False
 
     stages = {"scratch"}
+    root_at = ""
 
     for line_number, line in instructions(lines):
         location = f"{path}:{line_number}"
@@ -50,6 +51,8 @@ def audit_dockerfile(path: Path) -> dict:
             parts = [word for word in argument.split() if not word.startswith("--")]
             if not parts:
                 continue
+            # Only the last stage becomes the image.
+            user_declared, root_at = False, ""
             image = parts[0]
             earlier_stage = image.lower() in stages
             if len(parts) >= 3 and parts[1].upper() == "AS":
@@ -65,13 +68,8 @@ def audit_dockerfile(path: Path) -> dict:
                 ))
         elif instruction == "USER":
             user_declared = True
-            if argument.strip().lower() in {"root", "0", "0:0"}:
-                findings.append(finding(
-                    "high",
-                    location,
-                    "Container declares root user",
-                    "Run as a dedicated non-root UID and define a writable data volume explicitly.",
-                ))
+            user = argument.strip()
+            root_at = location if user.split(":")[0].lower() in {"root", "0"} else ""
         elif instruction == "ADD":
             if re.search(r"https?://", argument, re.I):
                 findings.append(finding(
@@ -98,6 +96,13 @@ def audit_dockerfile(path: Path) -> dict:
         elif instruction == "HEALTHCHECK":
             healthcheck_declared = argument.strip().upper() != "NONE"
 
+    if root_at:
+        findings.append(finding(
+            "high",
+            root_at,
+            "Container declares root user",
+            "Run as a dedicated non-root UID and define a writable data volume explicitly.",
+        ))
     if not user_declared:
         findings.append(finding(
             "low",

@@ -64,6 +64,13 @@ class ContainerLensTests(unittest.TestCase):
     def test_variable_base_image(self):
         self.assertFalse([e for e in self.evidence("ARG B\nFROM ${B}\n") if "Unpinned" in e])
 
+    def test_only_the_final_user_counts(self):
+        self.assertNotIn("Container declares root user",
+                         self.evidence("FROM a:1\nUSER root\nRUN x\nUSER app\n"))
+        self.assertIn("Container declares root user", self.evidence("FROM a:1\nUSER root:root\n"))
+        self.assertIn("No USER instruction declared",
+                      self.evidence("FROM a:1 AS build\nUSER app\nFROM b:1\n"))
+
 
 if __name__ == "__main__":
     unittest.main()
