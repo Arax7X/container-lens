@@ -27,3 +27,7 @@ ContainerLens reads files locally and does not execute container builds.
 python3 -m unittest test_container_lens.py
 python3 -m py_compile container_lens.py
 ```
+
+## Newer checks
+
+Also flags secrets set with `ENV` or `ARG`, downloads that skip certificate checks, and `chmod 777`.
