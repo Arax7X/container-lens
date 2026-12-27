@@ -133,6 +133,13 @@ class Folders(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder, self.assertRaises(ValueError):
             container_lens.expand([folder])
 
+class Ignore(unittest.TestCase):
+    def test_empty_text_hides_nothing(self):
+        import contextlib, io
+        with contextlib.redirect_stderr(io.StringIO()) as err, contextlib.redirect_stdout(io.StringIO()):
+            container_lens.main(["--ignore", "", "--fail-on", "never", __file__ + ".missing"])
+        self.assertNotIn("Ignored 1", err.getvalue())
+
 
 if __name__ == "__main__":
     unittest.main()
