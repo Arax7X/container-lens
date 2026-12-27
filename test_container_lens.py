@@ -81,6 +81,14 @@ class ContainerLensTests(unittest.TestCase):
         finally:
             sys.argv = old
 
+class BakedSecret(unittest.TestCase):
+    def test_rule(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "Dockerfile"
+            path.write_text("FROM a:1\nENV API_TOKEN=abc123\nUSER app\n", encoding="utf-8")
+            report = container_lens.audit_dockerfile(path)
+            self.assertIn("stores API_TOKEN", " ".join(f["evidence"] for f in report["findings"]))
+
 
 if __name__ == "__main__":
     unittest.main()

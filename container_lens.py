@@ -70,6 +70,17 @@ def audit_dockerfile(path: Path) -> dict:
             user_declared = True
             user = argument.strip()
             root_at = location if user.split(":")[0].lower() in {"root", "0"} else ""
+        elif instruction in {"ENV", "ARG"}:
+            for name, value in re.findall(r"([A-Za-z_][A-Za-z0-9_]*)=([^\s]+)", argument):
+                words = name.upper().split("_")
+                secret = {"PASSWORD", "PASSWD", "SECRET", "TOKEN", "APIKEY"} & set(words)
+                if secret and words[-1] not in {"FILE", "PATH", "NAME", "URL"} and not value.startswith(("$", '"$', '""')):
+                    findings.append(finding(
+                        "high",
+                        location,
+                        f"{instruction} stores {name} in the image",
+                        "Pass it at run time or use a build secret mount.",
+                    ))
         elif instruction == "ADD":
             if re.search(r"https?://", argument, re.I):
                 findings.append(finding(
