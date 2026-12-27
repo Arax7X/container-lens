@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Suggests `--no-install-recommends`.
 - Flags `chmod 777`.
 - Flags `curl -k` and `--no-check-certificate`.
 - Flags secrets set with `ENV` or `ARG`, without printing them.

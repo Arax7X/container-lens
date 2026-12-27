@@ -105,6 +105,14 @@ class Writable(unittest.TestCase):
             report = container_lens.audit_dockerfile(path)
             self.assertIn("writable by everyone", " ".join(f["evidence"] for f in report["findings"]))
 
+class Apt(unittest.TestCase):
+    def test_rule(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "Dockerfile"
+            path.write_text("FROM a:1\nRUN apt-get install -y git\nUSER app\n", encoding="utf-8")
+            report = container_lens.audit_dockerfile(path)
+            self.assertIn("recommended", " ".join(f["evidence"] for f in report["findings"]))
+
 
 if __name__ == "__main__":
     unittest.main()

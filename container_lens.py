@@ -111,6 +111,13 @@ def audit_dockerfile(path: Path) -> dict:
                     "RUN makes files writable by everyone",
                     "Give ownership to the runtime user instead.",
                 ))
+            if re.search(r"\bapt-get\b[^|;&]*\binstall\b", argument) and "--no-install-recommends" not in argument:
+                findings.append(finding(
+                    "low",
+                    location,
+                    "apt-get installs recommended packages too",
+                    "Add --no-install-recommends for a smaller image.",
+                ))
             if re.search(r"\bsudo\b", argument, re.I):
                 findings.append(finding(
                     "medium",
