@@ -81,7 +81,7 @@ def audit_dockerfile(path: Path) -> dict:
                     "Download artifacts outside the build, verify checksums, and copy local files.",
                 ))
         elif instruction == "RUN":
-            if re.search(r"curl\b.*\|.*(?:sh|bash)|wget\b.*\|.*(?:sh|bash)", argument, re.I):
+            if re.search(r"\b(?:curl|wget)\b.*\|\s*(?:sudo\s+)?(?:\S*/)?(?:ba|z|da)?sh\b", argument, re.I):
                 findings.append(finding(
                     "high",
                     location,

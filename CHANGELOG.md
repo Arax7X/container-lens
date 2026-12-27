@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- A download piped into sha256sum is no longer reported as running a script
+
 ## 0.1.1
 
 - Commands split over several lines are checked

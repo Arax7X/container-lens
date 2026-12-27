@@ -45,6 +45,18 @@ class ContainerLensTests(unittest.TestCase):
             self.assertIn("Container declares root user", found)
             self.assertIn("RUN downloads and pipes content to a shell", found)
 
+    def evidence(self, dockerfile):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "Dockerfile"
+            path.write_text(dockerfile, encoding="utf-8")
+            return [item["evidence"] for item in container_lens.audit_dockerfile(path)["findings"]]
+
+    def test_checksum_pipe_is_not_a_shell(self):
+        found = self.evidence("FROM a:1\nRUN curl https://x/f | sha256sum -c\n")
+        self.assertFalse([e for e in found if "shell" in e])
+        found = self.evidence("FROM a:1\nRUN curl https://x/f | sudo /bin/sh\n")
+        self.assertTrue([e for e in found if "shell" in e])
+
 
 if __name__ == "__main__":
     unittest.main()
