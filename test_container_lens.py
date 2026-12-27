@@ -61,6 +61,9 @@ class ContainerLensTests(unittest.TestCase):
         self.assertIn("No HEALTHCHECK instruction declared",
                       self.evidence("FROM a:1\nUSER app\nHEALTHCHECK NONE\n"))
 
+    def test_variable_base_image(self):
+        self.assertFalse([e for e in self.evidence("ARG B\nFROM ${B}\n") if "Unpinned" in e])
+
 
 if __name__ == "__main__":
     unittest.main()

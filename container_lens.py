@@ -56,7 +56,7 @@ def audit_dockerfile(path: Path) -> dict:
                 stages.add(parts[2].lower())
             # A colon before the last slash is a registry port, not a tag.
             name = image.rsplit("/", 1)[-1]
-            if not earlier_stage and (image.endswith(":latest") or ("@" not in image and ":" not in name)):
+            if not earlier_stage and "$" not in image and (image.endswith(":latest") or ("@" not in image and ":" not in name)):
                 findings.append(finding(
                     "medium",
                     location,
