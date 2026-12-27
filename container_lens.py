@@ -156,6 +156,22 @@ def audit_dockerfile(path: Path) -> dict:
     return {"file": str(path), "score": score, "findings": findings}
 
 
+def expand(names):
+    """Files as given, and every matching file inside any folder."""
+    found = []
+    for name in names:
+        path = Path(name)
+        if not path.is_dir():
+            found.append(name)
+            continue
+        inside = sorted(str(p) for p in path.rglob("*")
+                        if p.is_file() and (p.name.lower().split(".")[0] in {"dockerfile", "containerfile"}))
+        if not inside:
+            raise ValueError(f"no Dockerfiles in {name}")
+        found += inside
+    return found
+
+
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description="Offline Dockerfile risk auditor.")
     parser.add_argument("files", nargs="+")
@@ -166,9 +182,9 @@ def main(argv=None) -> int:
 
     reports = []
     try:
-        for name in args.files:
+        for name in expand(args.files):
             reports.append(audit_dockerfile(Path(name)))
-    except OSError as error:
+    except (OSError, ValueError) as error:
         print(f"Error: {error}", file=sys.stderr)
         return 2
 
