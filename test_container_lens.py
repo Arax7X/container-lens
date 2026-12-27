@@ -121,6 +121,12 @@ class Settings(unittest.TestCase):
             report = container_lens.audit_dockerfile(path)
             self.assertNotIn("stores", " ".join(f["evidence"] for f in report["findings"]))
 
+class FailOn(unittest.TestCase):
+    def test_option_is_checked(self):
+        import contextlib, io
+        with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
+            container_lens.main(["--fail-on", "sometimes", "x"])
+
 
 if __name__ == "__main__":
     unittest.main()
