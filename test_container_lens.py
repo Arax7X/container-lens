@@ -57,6 +57,10 @@ class ContainerLensTests(unittest.TestCase):
         found = self.evidence("FROM a:1\nRUN curl https://x/f | sudo /bin/sh\n")
         self.assertTrue([e for e in found if "shell" in e])
 
+    def test_healthcheck_none(self):
+        self.assertIn("No HEALTHCHECK instruction declared",
+                      self.evidence("FROM a:1\nUSER app\nHEALTHCHECK NONE\n"))
+
 
 if __name__ == "__main__":
     unittest.main()

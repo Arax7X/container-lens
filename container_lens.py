@@ -96,7 +96,7 @@ def audit_dockerfile(path: Path) -> dict:
                     "Remove sudo from container builds and use the correct build stage user.",
                 ))
         elif instruction == "HEALTHCHECK":
-            healthcheck_declared = True
+            healthcheck_declared = argument.strip().upper() != "NONE"
 
     if not user_declared:
         findings.append(finding(
