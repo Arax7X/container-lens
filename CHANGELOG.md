@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Flags `chmod 777`.
 - Flags `curl -k` and `--no-check-certificate`.
 - Flags secrets set with `ENV` or `ARG`, without printing them.
 - A file that cannot be read gives exit code 2, not 1

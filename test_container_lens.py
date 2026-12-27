@@ -97,6 +97,14 @@ class Insecure(unittest.TestCase):
             report = container_lens.audit_dockerfile(path)
             self.assertIn("without checking", " ".join(f["evidence"] for f in report["findings"]))
 
+class Writable(unittest.TestCase):
+    def test_rule(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "Dockerfile"
+            path.write_text("FROM a:1\nRUN chmod -R 777 /app\nUSER app\n", encoding="utf-8")
+            report = container_lens.audit_dockerfile(path)
+            self.assertIn("writable by everyone", " ".join(f["evidence"] for f in report["findings"]))
+
 
 if __name__ == "__main__":
     unittest.main()

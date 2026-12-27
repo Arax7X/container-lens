@@ -104,6 +104,13 @@ def audit_dockerfile(path: Path) -> dict:
                     "RUN downloads without checking the certificate",
                     "Fix the CA certificates instead of turning the check off.",
                 ))
+            if re.search(r"\bchmod\b[^|;&]*\s(?:0?777|a\+rwx)\b", argument):
+                findings.append(finding(
+                    "medium",
+                    location,
+                    "RUN makes files writable by everyone",
+                    "Give ownership to the runtime user instead.",
+                ))
             if re.search(r"\bsudo\b", argument, re.I):
                 findings.append(finding(
                     "medium",
