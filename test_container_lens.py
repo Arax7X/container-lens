@@ -159,5 +159,13 @@ class Sudo(Audit):
         for command in ("sudo make install", "cd /x && sudo make", "echo y | sudo tee /f"):
             self.assertIn("RUN uses sudo", self.evidence(f"FROM a:1\nRUN {command}\n"), command)
 
+class StageSettings(Audit):
+    def test_a_stage_inherits_from_the_stage_it_starts_from(self):
+        base = "FROM a:1 AS base\nUSER app\nHEALTHCHECK CMD true\n"
+        self.assertEqual(self.evidence(base + "FROM base\n"), [])
+        self.assertEqual(len(self.evidence(base + "FROM b:1\n")), 2)
+        root = "FROM a:1 AS base\nUSER root\nHEALTHCHECK CMD true\nFROM base AS x\nFROM x\n"
+        self.assertEqual(self.evidence(root), ["Container declares root user"])
+
 if __name__ == "__main__":
     unittest.main()

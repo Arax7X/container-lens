@@ -40,6 +40,8 @@ def audit_dockerfile(path: Path) -> dict:
 
     stages = {"scratch"}
     root_at = ""
+    # What a later "FROM <stage>" inherits: USER and HEALTHCHECK.
+    inherited, stage = {}, None
 
     for line_number, line in instructions(lines):
         location = f"{path}:{line_number}"
@@ -51,9 +53,13 @@ def audit_dockerfile(path: Path) -> dict:
             parts = [word for word in argument.split() if not word.startswith("--")]
             if not parts:
                 continue
+            if stage:
+                inherited[stage] = (user_declared, root_at, healthcheck_declared)
             # Only the last stage becomes the image.
-            user_declared, root_at = False, ""
             image = parts[0]
+            user_declared, root_at, healthcheck_declared = inherited.get(
+                image.lower(), (False, "", False))
+            stage = parts[2].lower() if len(parts) >= 3 and parts[1].upper() == "AS" else None
             earlier_stage = image.lower() in stages
             if len(parts) >= 3 and parts[1].upper() == "AS":
                 stages.add(parts[2].lower())
