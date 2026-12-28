@@ -16,17 +16,33 @@ def finding(severity: str, path: str, evidence: str, recommendation: str) -> dic
 
 
 def instructions(lines):
-    """Yield (line_number, text), joining lines that end with a backslash."""
+    """Yield (line_number, text), joining lines that end with a backslash.
+
+    Lines of a heredoc that RUN executes are yielded as RUN instructions of their own.
+    """
     start, parts = 0, []
+    heredoc, runs = "", False
     for number, line in enumerate(lines, 1):
         stripped = line.strip()
+        if heredoc:
+            if stripped == heredoc:
+                heredoc = ""
+            elif runs and stripped and not stripped.startswith("#"):
+                yield number, f"RUN {stripped}"
+            continue
         if not stripped or stripped.startswith("#"):
             continue
         start = start or number
         if stripped.endswith("\\"):
             parts.append(stripped[:-1].strip())
             continue
-        yield start, " ".join([*parts, stripped])
+        text = " ".join([*parts, stripped])
+        opened = re.search(r"\s<<-?([\"']?)([A-Za-z_]\w*)\1(?=\s|$)", text)
+        if opened and text.split()[0].upper() in {"RUN", "COPY", "ADD"}:
+            heredoc = opened.group(2)
+            # "RUN <<EOF" and "RUN bash <<EOF" run the lines; "cat <<EOF > file" writes them.
+            runs = bool(re.match(r"(?i)RUN\s+(?:--\S+\s+)*(?:(?:/bin/)?(?:ba|da|z)?sh\s+)?<<", text))
+        yield start, text
         start, parts = 0, []
     if parts:
         yield start, " ".join(parts)

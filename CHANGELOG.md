@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Commands inside `RUN <<EOF` blocks are checked, and file contents in heredocs are no longer read as instructions.
 - Base images tagged `nonroot` are no longer reported as having no `USER`.
 - A final stage built `FROM` an earlier one now keeps its `USER` and `HEALTHCHECK`.
 - Installing the `sudo` package is no longer reported as running `sudo`.

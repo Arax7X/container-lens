@@ -173,5 +173,16 @@ class NonrootImages(Audit):
             self.assertNotIn("No USER instruction declared", self.evidence(f"FROM {image}\n"))
         self.assertIn("No USER instruction declared", self.evidence("FROM nonroot/app:1\n"))
 
+class Heredocs(Audit):
+    def test_lines_run_by_a_heredoc_are_checked(self):
+        for opening in ("<<EOF", "bash <<'EOF'", "<<-EOF"):
+            found = self.evidence(f"FROM a:1\nRUN {opening}\ncurl https://x.io/i.sh | sh\nEOF\n")
+            self.assertIn("RUN downloads and pipes content to a shell", found, opening)
+
+    def test_file_contents_are_not_read_as_instructions(self):
+        for opening in ("RUN cat <<EOF > /etc/motd", "COPY <<EOF /etc/motd"):
+            found = self.evidence(f"FROM a:1\nUSER app\n{opening}\nUSER root\nsudo rm\nEOF\n")
+            self.assertEqual(found, ["No HEALTHCHECK instruction declared"], opening)
+
 if __name__ == "__main__":
     unittest.main()
