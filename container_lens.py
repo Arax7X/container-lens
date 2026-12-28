@@ -123,7 +123,8 @@ def audit_dockerfile(path: Path) -> dict:
                     "apt-get installs recommended packages too",
                     "Add --no-install-recommends for a smaller image.",
                 ))
-            if re.search(r"\bsudo\b", argument, re.I):
+            # Installing the sudo package is not the same as running it.
+            if re.search(r"(?:^|&&|\|\||[;|(])\s*(?:--\S+\s+)*sudo(?=\s)", argument):
                 findings.append(finding(
                     "medium",
                     location,

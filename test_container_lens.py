@@ -153,5 +153,11 @@ class OlderEnvForm(Audit):
         self.assertIn("ENV stores DB_PASSWORD in the image", self.evidence("FROM a:1\nENV DB_PASSWORD hunter2\n"))
         self.assertNotIn("stores", " ".join(self.evidence("FROM a:1\nENV DB_PASSWORD $PW\n")))
 
+class Sudo(Audit):
+    def test_only_running_sudo_counts(self):
+        self.assertNotIn("RUN uses sudo", self.evidence("FROM a:1\nRUN apt-get install -y sudo curl\n"))
+        for command in ("sudo make install", "cd /x && sudo make", "echo y | sudo tee /f"):
+            self.assertIn("RUN uses sudo", self.evidence(f"FROM a:1\nRUN {command}\n"), command)
+
 if __name__ == "__main__":
     unittest.main()
