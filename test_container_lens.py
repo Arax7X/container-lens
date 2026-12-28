@@ -141,5 +141,17 @@ class Ignore(unittest.TestCase):
         self.assertNotIn("Ignored 1", err.getvalue())
 
 
+class Audit(unittest.TestCase):
+    def evidence(self, text):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "Dockerfile"
+            path.write_text(text, encoding="utf-8")
+            return [f["evidence"] for f in container_lens.audit_dockerfile(path)["findings"]]
+
+class OlderEnvForm(Audit):
+    def test_env_without_an_equals_sign_is_checked(self):
+        self.assertIn("ENV stores DB_PASSWORD in the image", self.evidence("FROM a:1\nENV DB_PASSWORD hunter2\n"))
+        self.assertNotIn("stores", " ".join(self.evidence("FROM a:1\nENV DB_PASSWORD $PW\n")))
+
 if __name__ == "__main__":
     unittest.main()

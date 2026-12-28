@@ -71,7 +71,12 @@ def audit_dockerfile(path: Path) -> dict:
             user = argument.strip()
             root_at = location if user.split(":")[0].lower() in {"root", "0"} else ""
         elif instruction in {"ENV", "ARG"}:
-            for name, value in re.findall(r"([A-Za-z_][A-Za-z0-9_]*)=([^\s]+)", argument):
+            pairs = re.findall(r"([A-Za-z_][A-Za-z0-9_]*)=([^\s]+)", argument)
+            # The older "ENV NAME value" form has no equals sign.
+            older = re.match(r"([A-Za-z_][A-Za-z0-9_]*)\s+(\S.*)", argument)
+            if instruction == "ENV" and older:
+                pairs = [older.groups()]
+            for name, value in pairs:
                 words = name.upper().split("_")
                 secret = {"PASSWORD", "PASSWD", "SECRET", "TOKEN", "APIKEY"} & set(words)
                 if secret and words[-1] not in {"FILE", "PATH", "NAME", "URL", "TTL", "EXPIRY", "EXPIRATION", "TIMEOUT", "LENGTH", "POLICY", "ENDPOINT", "DIR"} and not value.startswith(("$", '"$', '""')):

@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- A secret written as `ENV NAME value`, without `=`, is no longer missed.
 - `--ignore TEXT` leaves out accepted findings.
 - Settings such as `TOKEN_TTL` are no longer reported as secrets.
 - Suggests `--no-install-recommends`.
