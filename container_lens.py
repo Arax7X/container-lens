@@ -57,8 +57,10 @@ def audit_dockerfile(path: Path) -> dict:
                 inherited[stage] = (user_declared, root_at, healthcheck_declared)
             # Only the last stage becomes the image.
             image = parts[0]
+            # Images tagged "nonroot", such as distroless ones, already set a user.
             user_declared, root_at, healthcheck_declared = inherited.get(
-                image.lower(), (False, "", False))
+                image.lower(), ("nonroot" in image.split("@")[0].rsplit("/", 1)[-1].partition(":")[2],
+                                "", False))
             stage = parts[2].lower() if len(parts) >= 3 and parts[1].upper() == "AS" else None
             earlier_stage = image.lower() in stages
             if len(parts) >= 3 and parts[1].upper() == "AS":

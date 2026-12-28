@@ -167,5 +167,11 @@ class StageSettings(Audit):
         root = "FROM a:1 AS base\nUSER root\nHEALTHCHECK CMD true\nFROM base AS x\nFROM x\n"
         self.assertEqual(self.evidence(root), ["Container declares root user"])
 
+class NonrootImages(Audit):
+    def test_a_nonroot_tag_counts_as_a_user(self):
+        for image in ("gcr.io/distroless/static:nonroot", "gcr.io/distroless/base:debug-nonroot@sha256:ab"):
+            self.assertNotIn("No USER instruction declared", self.evidence(f"FROM {image}\n"))
+        self.assertIn("No USER instruction declared", self.evidence("FROM nonroot/app:1\n"))
+
 if __name__ == "__main__":
     unittest.main()
