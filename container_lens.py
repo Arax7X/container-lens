@@ -155,7 +155,11 @@ def audit_dockerfile(path: Path) -> dict:
                     "RUN makes files writable by everyone",
                     "Give ownership to the runtime user instead.",
                 ))
-            if re.search(r"\bapt-get\b[^|;&]*\binstall\b", argument) and "--no-install-recommends" not in argument:
+            # Judge each apt-get command of a chain on its own.
+            installs = [c for c in re.split(r"&&|\|\||;|\|", argument)
+                        if re.search(r"\bapt-get\b.*\binstall\b", c)]
+            if (any("--no-install-recommends" not in command for command in installs)
+                    and not re.search(r"Install-Recommends\s*[= ]\s*[\"']?(?:false|0|no)\b", argument, re.I)):
                 findings.append(finding(
                     "low",
                     location,

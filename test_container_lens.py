@@ -205,6 +205,14 @@ class RemoteScripts(Audit):
                         "curl -o /tmp/a https://x.test/a && sh -c 'echo done'"):
             self.assertNotIn("RUN downloads and pipes content to a shell",
                              self.evidence(f"FROM a:1\nRUN {command}\n"), command)
+class AptGet(Audit):
+    def test_every_install_in_a_chain_is_checked(self):
+        warning = "apt-get installs recommended packages too"
+        good = "apt-get install -y --no-install-recommends curl"
+        self.assertIn(warning, self.evidence(f"FROM a:1\nRUN {good} && apt-get install -y git\n"))
+        self.assertNotIn(warning, self.evidence(f"FROM a:1\nRUN apt-get update && {good}\n"))
+        setting = """echo 'APT::Install-Recommends "false";' > /etc/apt/apt.conf.d/99x"""
+        self.assertNotIn(warning, self.evidence(f"FROM a:1\nRUN {setting} && apt-get install -y git\n"))
 
 if __name__ == "__main__":
     unittest.main()

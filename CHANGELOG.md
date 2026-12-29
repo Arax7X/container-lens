@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Each `apt-get install` in a chain is checked, not only the line as a whole.
 - A download run through `sudo -E bash`, `bash <(curl ...)` or `sh -c "$(curl ...)"` is no longer missed, and `curl ... || sh` is no longer called a pipe.
 - `API_KEY`, `ACCESS_KEY` and `PRIVATE_KEY` set with `ENV` or `ARG` are reported as secrets.
 - Commands inside `RUN <<EOF` blocks are checked, and file contents in heredocs are no longer read as instructions.
