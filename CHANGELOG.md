@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- A folder scan now includes files such as `api.Dockerfile` and skips `Dockerfile.dockerignore`.
 - Each `apt-get install` in a chain is checked, not only the line as a whole.
 - A download run through `sudo -E bash`, `bash <(curl ...)` or `sh -c "$(curl ...)"` is no longer missed, and `curl ... || sh` is no longer called a pipe.
 - `API_KEY`, `ACCESS_KEY` and `PRIVATE_KEY` set with `ENV` or `ARG` are reported as secrets.

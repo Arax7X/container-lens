@@ -213,6 +213,14 @@ class AptGet(Audit):
         self.assertNotIn(warning, self.evidence(f"FROM a:1\nRUN apt-get update && {good}\n"))
         setting = """echo 'APT::Install-Recommends "false";' > /etc/apt/apt.conf.d/99x"""
         self.assertNotIn(warning, self.evidence(f"FROM a:1\nRUN {setting} && apt-get install -y git\n"))
+class FolderNames(unittest.TestCase):
+    def test_which_files_a_folder_scan_picks(self):
+        with tempfile.TemporaryDirectory() as folder:
+            for name in ("Dockerfile", "api.Dockerfile", "Dockerfile.prod",
+                         "Dockerfile.dockerignore", "notes.md"):
+                Path(folder, name).write_text("FROM a:1\n")
+            picked = sorted(Path(p).name for p in container_lens.expand([folder]))
+            self.assertEqual(picked, ["Dockerfile", "Dockerfile.prod", "api.Dockerfile"])
 
 if __name__ == "__main__":
     unittest.main()

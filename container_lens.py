@@ -205,6 +205,13 @@ def audit_dockerfile(path: Path) -> dict:
     return {"file": str(path), "score": score, "findings": findings}
 
 
+def is_build_file(name):
+    """Dockerfile, Dockerfile.prod or api.Dockerfile, but not Dockerfile.dockerignore."""
+    parts = name.lower().split(".")
+    kinds = {"dockerfile", "containerfile"}
+    return parts[-1] != "dockerignore" and (parts[0] in kinds or parts[-1] in kinds)
+
+
 def expand(names):
     """Files as given, and every matching file inside any folder."""
     found = []
@@ -214,7 +221,7 @@ def expand(names):
             found.append(name)
             continue
         inside = sorted(str(p) for p in path.rglob("*")
-                        if p.is_file() and (p.name.lower().split(".")[0] in {"dockerfile", "containerfile"}))
+                        if p.is_file() and is_build_file(p.name))
         if not inside:
             raise ValueError(f"no Dockerfiles in {name}")
         found += inside
