@@ -15,3 +15,4 @@ jobs:
           python-version: "3"
       - run: python3 -m unittest test_container_lens.py
       - run: python3 -m py_compile container_lens.py
+      - run: pip install . && container-lens --help

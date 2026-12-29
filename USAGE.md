@@ -63,3 +63,12 @@ Use `-` as the file name:
 ```sh
 cat Dockerfile | python3 container_lens.py -
 ```
+
+## Install as a command
+
+```sh
+pipx install git+https://github.com/Arax7X/container-lens
+container-lens --help
+```
+
+`pip install` works too, inside a virtual environment.

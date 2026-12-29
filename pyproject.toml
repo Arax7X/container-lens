@@ -1,0 +1,17 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "container-lens"
+version = "0.2.0.dev0"
+description = "Find risky patterns in Dockerfiles"
+readme = "README.md"
+requires-python = ">=3.9"
+license = { file = "LICENSE" }
+
+[project.scripts]
+container-lens = "container_lens:main"
+
+[tool.setuptools]
+py-modules = ["container_lens"]
