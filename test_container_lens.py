@@ -183,6 +183,13 @@ class Heredocs(Audit):
         for opening in ("RUN cat <<EOF > /etc/motd", "COPY <<EOF /etc/motd"):
             found = self.evidence(f"FROM a:1\nUSER app\n{opening}\nUSER root\nsudo rm\nEOF\n")
             self.assertEqual(found, ["No HEALTHCHECK instruction declared"], opening)
+class KeyNames(Audit):
+    def test_api_and_private_keys_are_secrets(self):
+        for name in ("API_KEY", "OPENAI_API_KEY", "AWS_ACCESS_KEY", "SSH_PRIVATE_KEY"):
+            self.assertIn(f"ENV stores {name} in the image",
+                          self.evidence(f"FROM a:1\nENV {name}=not-a-real-value\n"), name)
+        for line in ("ENV PRIVATE_KEY=/etc/ssl/app.key", "ENV SORT_KEY=date", "ENV API_KEY_ID=abc"):
+            self.assertFalse([e for e in self.evidence(f"FROM a:1\n{line}\n") if "stores" in e], line)
 
 if __name__ == "__main__":
     unittest.main()

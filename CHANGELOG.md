@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- `API_KEY`, `ACCESS_KEY` and `PRIVATE_KEY` set with `ENV` or `ARG` are reported as secrets.
 - Commands inside `RUN <<EOF` blocks are checked, and file contents in heredocs are no longer read as instructions.
 - Base images tagged `nonroot` are no longer reported as having no `USER`.
 - A final stage built `FROM` an earlier one now keeps its `USER` and `HEALTHCHECK`.

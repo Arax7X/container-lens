@@ -102,7 +102,10 @@ def audit_dockerfile(path: Path) -> dict:
                 pairs = [older.groups()]
             for name, value in pairs:
                 words = name.upper().split("_")
-                secret = {"PASSWORD", "PASSWD", "SECRET", "TOKEN", "APIKEY"} & set(words)
+                secret = ({"PASSWORD", "PASSWD", "SECRET", "TOKEN", "APIKEY"} & set(words)
+                          # API_KEY and friends; a value that is a path names a key file.
+                          or (words[-2:] in (["API", "KEY"], ["ACCESS", "KEY"], ["PRIVATE", "KEY"])
+                              and not value.lstrip("\"'").startswith("/")))
                 if secret and words[-1] not in {"FILE", "PATH", "NAME", "URL", "TTL", "EXPIRY", "EXPIRATION", "TIMEOUT", "LENGTH", "POLICY", "ENDPOINT", "DIR"} and not value.startswith(("$", '"$', '""')):
                     findings.append(finding(
                         "high",
