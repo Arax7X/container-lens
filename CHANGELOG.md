@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- `--github` prints GitHub Actions annotations.
 - `--markdown` prints a table of findings.
 - A download verified with `ADD --checksum` is no longer reported.
 - `apt install` is checked like `apt-get install`.
