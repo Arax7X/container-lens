@@ -126,7 +126,8 @@ def audit_dockerfile(path: Path) -> dict:
                         "Pass it at run time or use a build secret mount.",
                     ))
         elif instruction == "ADD":
-            if re.search(r"https?://", argument, re.I):
+            # With --checksum, Docker refuses a download that does not match.
+            if re.search(r"https?://", argument, re.I) and "--checksum=" not in argument:
                 findings.append(finding(
                     "medium",
                     location,
@@ -157,7 +158,7 @@ def audit_dockerfile(path: Path) -> dict:
                 ))
             # Judge each apt-get command of a chain on its own.
             installs = [c for c in re.split(r"&&|\|\||;|\|", argument)
-                        if re.search(r"\bapt-get\b.*\binstall\b", c)]
+                        if re.search(r"\bapt(?:-get)?\s+(?:-\S+\s+)*install\b", c)]
             if (any("--no-install-recommends" not in command for command in installs)
                     and not re.search(r"Install-Recommends\s*[= ]\s*[\"']?(?:false|0|no)\b", argument, re.I)):
                 findings.append(finding(

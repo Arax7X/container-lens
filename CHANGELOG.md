@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- A download verified with `ADD --checksum` is no longer reported.
+- `apt install` is checked like `apt-get install`.
 - A folder scan now includes files such as `api.Dockerfile` and skips `Dockerfile.dockerignore`.
 - Each `apt-get install` in a chain is checked, not only the line as a whole.
 - A download run through `sudo -E bash`, `bash <(curl ...)` or `sh -c "$(curl ...)"` is no longer missed, and `curl ... || sh` is no longer called a pipe.

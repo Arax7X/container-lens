@@ -222,5 +222,23 @@ class FolderNames(unittest.TestCase):
             picked = sorted(Path(p).name for p in container_lens.expand([folder]))
             self.assertEqual(picked, ["Dockerfile", "Dockerfile.prod", "api.Dockerfile"])
 
+
+
+class ChecksumAndAptTests(unittest.TestCase):
+    def evidence(self, text):
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "Dockerfile"
+            path.write_text(text, encoding="utf-8")
+            return [f["evidence"] for f in container_lens.audit_dockerfile(path)["findings"]]
+
+    def test_checksum_download_is_fine(self):
+        found = self.evidence("FROM alpine:3.20\nADD --checksum=sha256:ab https://x.test/a /a\n")
+        self.assertNotIn("ADD copies a remote URL", found)
+
+    def test_apt_install(self):
+        found = self.evidence("FROM debian:12\nRUN apt install -y curl\n")
+        self.assertIn("apt-get installs recommended packages too", found)
+
+
 if __name__ == "__main__":
     unittest.main()
