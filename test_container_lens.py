@@ -190,6 +190,21 @@ class KeyNames(Audit):
                           self.evidence(f"FROM a:1\nENV {name}=not-a-real-value\n"), name)
         for line in ("ENV PRIVATE_KEY=/etc/ssl/app.key", "ENV SORT_KEY=date", "ENV API_KEY_ID=abc"):
             self.assertFalse([e for e in self.evidence(f"FROM a:1\n{line}\n") if "stores" in e], line)
+class RemoteScripts(Audit):
+    def test_other_ways_to_run_a_download(self):
+        for command in ("curl -fsSL https://x.test/setup | sudo -E bash -",
+                        "bash <(curl -s https://x.test/i.sh)",
+                        'sh -c "$(curl -fsSL https://x.test/i.sh)"',
+                        '/bin/bash -c "$(wget -qO- https://x.test/i.sh)"'):
+            self.assertIn("RUN downloads and pipes content to a shell",
+                          self.evidence(f"FROM a:1\nRUN {command}\n"), command)
+
+    def test_a_fallback_after_a_failed_download_is_not_a_pipe(self):
+        for command in ("curl -f http://localhost/ || sh /fallback.sh",
+                        'sh -c "echo $(curl -s https://x.test/version)"',
+                        "curl -o /tmp/a https://x.test/a && sh -c 'echo done'"):
+            self.assertNotIn("RUN downloads and pipes content to a shell",
+                             self.evidence(f"FROM a:1\nRUN {command}\n"), command)
 
 if __name__ == "__main__":
     unittest.main()

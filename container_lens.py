@@ -15,6 +15,18 @@ def finding(severity: str, path: str, evidence: str, recommendation: str) -> dic
     }
 
 
+SHELL = r"(?:\S*/)?(?:ba|z|da)?sh\b"
+DOWNLOAD_AND_RUN = re.compile(
+    # curl ... | sh, also through sudo with options such as "sudo -E"
+    r"\b(?:curl|wget)\b.*(?<!\|)\|(?!\|)\s*(?:sudo\s+(?:-\S+\s+)*)?" + SHELL +
+    # bash <(curl ...)
+    r"|(?<![\w.-])" + SHELL + r"\s+<\(\s*(?:curl|wget)\b"
+    # sh -c "$(curl ...)"
+    r"|(?<![\w.-])" + SHELL + r"""\s+-[a-z]*c\s+["']?(?:\$\(|`)\s*(?:curl|wget)\b""",
+    re.I,
+)
+
+
 def instructions(lines):
     """Yield (line_number, text), joining lines that end with a backslash.
 
@@ -122,7 +134,7 @@ def audit_dockerfile(path: Path) -> dict:
                     "Download artifacts outside the build, verify checksums, and copy local files.",
                 ))
         elif instruction == "RUN":
-            if re.search(r"\b(?:curl|wget)\b.*\|\s*(?:sudo\s+)?(?:\S*/)?(?:ba|z|da)?sh\b", argument, re.I):
+            if DOWNLOAD_AND_RUN.search(argument):
                 findings.append(finding(
                     "high",
                     location,
