@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- `--sarif` writes a report for GitHub code scanning.
 - `--github` prints GitHub Actions annotations.
 - `--markdown` prints a table of findings.
 - A download verified with `ADD --checksum` is no longer reported.

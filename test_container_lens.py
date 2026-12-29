@@ -275,5 +275,26 @@ class AnnotationTests(unittest.TestCase):
             self.assertRegex(line, r"^::(error|warning|notice) file=[^\n]+::")
 
 
+class SarifTests(unittest.TestCase):
+    def output(self, *flags):
+        import contextlib, io, tempfile
+        from pathlib import Path
+        with tempfile.TemporaryDirectory() as folder:
+            target = Path(folder) / "Dockerfile"
+            target.write_text('FROM ubuntu:latest\nUSER root\n', encoding="utf-8")
+            with contextlib.redirect_stdout(io.StringIO()) as out:
+                container_lens.main([str(target), *flags])
+        return out.getvalue()
+
+    def test_shape(self):
+        import json
+        run = json.loads(self.output("--sarif"))["runs"][0]
+        rules = {rule["id"] for rule in run["tool"]["driver"]["rules"]}
+        self.assertTrue(run["results"])
+        for result in run["results"]:
+            self.assertIn(result["ruleId"], rules)
+            self.assertGreaterEqual(result["locations"][0]["physicalLocation"]["region"]["startLine"], 1)
+
+
 if __name__ == "__main__":
     unittest.main()
