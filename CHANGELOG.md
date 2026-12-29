@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- `--markdown` prints a table of findings.
 - A download verified with `ADD --checksum` is no longer reported.
 - `apt install` is checked like `apt-get install`.
 - A folder scan now includes files such as `api.Dockerfile` and skips `Dockerfile.dockerignore`.

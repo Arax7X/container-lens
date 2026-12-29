@@ -240,5 +240,22 @@ class ChecksumAndAptTests(unittest.TestCase):
         self.assertIn("apt-get installs recommended packages too", found)
 
 
+class MarkdownTests(unittest.TestCase):
+    def output(self, *flags):
+        import contextlib, io, tempfile
+        from pathlib import Path
+        with tempfile.TemporaryDirectory() as folder:
+            target = Path(folder) / "Dockerfile"
+            target.write_text('FROM ubuntu:latest\nUSER root\n', encoding="utf-8")
+            with contextlib.redirect_stdout(io.StringIO()) as out:
+                container_lens.main([str(target), *flags])
+        return out.getvalue()
+
+    def test_table(self):
+        out = self.output("--markdown")
+        self.assertTrue(out.startswith("| Severity | Where |"), out)
+        self.assertGreater(len(out.splitlines()), 2)
+
+
 if __name__ == "__main__":
     unittest.main()

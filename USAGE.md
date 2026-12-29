@@ -43,3 +43,7 @@ container-lens . --fail-on low
 ## Accepted findings
 
 `--ignore TEXT` leaves out findings whose path or evidence contains the text, and recalculates the score. Repeat it for more than one. The number left out is printed to standard error.
+
+## Markdown report
+
+`--markdown` prints the findings as a table, ready for a pull request comment or a ticket.
