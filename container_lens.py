@@ -62,7 +62,8 @@ def instructions(lines):
 
 
 def audit_dockerfile(path: Path) -> dict:
-    lines = path.read_text(encoding="utf-8", errors="replace").splitlines()
+    text = sys.stdin.read() if str(path) == "-" else path.read_text(encoding="utf-8", errors="replace")
+    lines = text.splitlines()
     findings = []
     user_declared = False
     healthcheck_declared = False
