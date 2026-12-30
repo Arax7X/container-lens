@@ -334,5 +334,18 @@ class BaselineTests(unittest.TestCase):
             self.assertEqual(run("--baseline", known)[0], 2)
 
 
+class SwitchTests(unittest.TestCase):
+    def test_switches_and_empty_values_are_not_secrets(self):
+        def secrets(line):
+            with tempfile.TemporaryDirectory() as directory:
+                path = Path(directory) / "Dockerfile"
+                path.write_text("FROM a:1\n" + line + "\n", encoding="utf-8")
+                return [f for f in container_lens.audit_dockerfile(path)["findings"] if "stores" in f["evidence"]]
+
+        self.assertEqual(secrets("ENV ALLOW_EMPTY_PASSWORD=yes PASSWORD=''"), [])
+        self.assertEqual(secrets('ENV DB_PASSWORD="" MYSQL_ALLOW_EMPTY_PASSWORD "true"'), [])
+        self.assertTrue(secrets("ENV DB_PASSWORD=hunter2"))
+
+
 if __name__ == "__main__":
     unittest.main()

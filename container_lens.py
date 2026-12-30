@@ -121,7 +121,9 @@ def audit_dockerfile(path: Path) -> dict:
                           # API_KEY and friends; a value that is a path names a key file.
                           or (words[-2:] in (["API", "KEY"], ["ACCESS", "KEY"], ["PRIVATE", "KEY"])
                               and not value.lstrip("\"'").startswith("/")))
-                if secret and words[-1] not in {"FILE", "PATH", "NAME", "URL", "TTL", "EXPIRY", "EXPIRATION", "TIMEOUT", "LENGTH", "POLICY", "ENDPOINT", "DIR"} and not value.startswith(("$", '"$', '""')):
+                # An empty value holds nothing, and "yes" or "false" is only a switch.
+                switch = value.strip("\"'").lower() in {"", "true", "false", "yes", "no", "on", "off", "0", "1"}
+                if secret and not switch and words[-1] not in {"FILE", "PATH", "NAME", "URL", "TTL", "EXPIRY", "EXPIRATION", "TIMEOUT", "LENGTH", "POLICY", "ENDPOINT", "DIR"} and not value.startswith(("$", '"$')):
                     findings.append(finding(
                         "high",
                         location,
