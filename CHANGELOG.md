@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- `pip install --trusted-host` is reported.
 - `ENV` settings such as `NODE_TLS_REJECT_UNAUTHORIZED=0` are reported.
 - Reports `COPY` and `ADD` of files that hold credentials, such as `.env` or an SSH private key.
 - A Dockerfile saved with a byte order mark no longer has its first line, usually `FROM`, skipped.

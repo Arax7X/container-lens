@@ -396,5 +396,14 @@ class CertificateSettingTests(unittest.TestCase):
                          self.found("ENV NODE_TLS_REJECT_UNAUTHORIZED=1"))
 
 
+class TrustedHostTests(unittest.TestCase):
+    def test_pip_trusted_host_is_reported(self):
+        with tempfile.TemporaryDirectory() as folder:
+            dockerfile = Path(folder) / "Dockerfile"
+            dockerfile.write_text("FROM alpine:3.20\nRUN pip3 install --trusted-host pypi.org requests\n")
+            found = [f["evidence"] for f in container_lens.audit_dockerfile(dockerfile)["findings"]]
+        self.assertIn("pip skips certificate checks for a trusted host", found)
+
+
 if __name__ == "__main__":
     unittest.main()

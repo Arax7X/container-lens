@@ -205,6 +205,13 @@ def audit_dockerfile(path: Path) -> dict:
                     "RUN makes files writable by everyone",
                     "Give ownership to the runtime user instead.",
                 ))
+            if re.search(r"\bpip[0-9.]*\s[^|;&]*--trusted-host\b", argument):
+                findings.append(finding(
+                    "medium",
+                    location,
+                    "pip skips certificate checks for a trusted host",
+                    "Use a package index with a valid certificate and drop --trusted-host.",
+                ))
             # Judge each apt-get command of a chain on its own.
             installs = [c for c in re.split(r"&&|\|\||;|\|", argument)
                         if re.search(r"\bapt(?:-get)?\s+(?:-\S+\s+)*install\b", c)]
