@@ -10,6 +10,7 @@ ContainerLens is an offline Dockerfile risk auditor for local and CI use.
 - Download-and-pipe build commands
 - Sudo in build instructions
 - Missing `USER` and `HEALTHCHECK`
+- `COPY` or `ADD` of files that hold credentials: `.env` files, SSH and TLS private keys, `.netrc`, `.npmrc`, `.pypirc`, `.git-credentials`, and AWS, Docker or Kubernetes login files. Files that only arrive through `COPY . .` are not seen, so list them in `.dockerignore`.
 
 ## Usage
 

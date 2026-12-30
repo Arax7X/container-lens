@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Reports `COPY` and `ADD` of files that hold credentials, such as `.env` or an SSH private key.
 - A Dockerfile saved with a byte order mark no longer has its first line, usually `FROM`, skipped.
 - Switches such as `ENV ALLOW_EMPTY_PASSWORD=yes` and empty values such as `PASSWORD=''` are no longer reported as secrets.
 - Can run as a pre-commit hook.

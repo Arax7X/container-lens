@@ -62,6 +62,32 @@ def instructions(lines):
         yield start, " ".join(parts)
 
 
+# Files that nearly always hold a password, token or private key.
+CREDENTIAL_FILES = {"id_rsa", "id_dsa", "id_ecdsa", "id_ed25519", "privkey.pem", "key.pem",
+                    ".netrc", ".git-credentials", ".npmrc", ".pypirc"}
+CREDENTIAL_PATHS = (".aws/credentials", ".docker/config.json", ".kube/config")
+
+
+def credential_sources(argument: str):
+    """The files named by a COPY or ADD instruction that look like credentials."""
+    words = [word for word in argument.split() if not word.startswith("--")]
+    listed = " ".join(words)
+    if listed.startswith("["):
+        try:
+            words = [str(word) for word in json.loads(listed)]
+        except ValueError:
+            return
+    # The last word is where the files go.
+    for word in words[:-1]:
+        source = word.strip("\"'").rstrip("/")
+        name = source.rsplit("/", 1)[-1]
+        env_file = ((name == ".env" or name.startswith(".env."))
+                    and name.rsplit(".", 1)[-1] not in {"example", "sample", "template", "dist", "defaults"})
+        if (env_file or name in CREDENTIAL_FILES or name == ".ssh"
+                or f"/{source}".endswith(tuple(f"/{path}" for path in CREDENTIAL_PATHS))):
+            yield source
+
+
 def audit_dockerfile(path: Path) -> dict:
     text = sys.stdin.read() if str(path) == "-" else path.read_text(encoding="utf-8", errors="replace")
     # Some Windows editors start a file with a byte order mark, which would hide the first line.
@@ -132,9 +158,16 @@ def audit_dockerfile(path: Path) -> dict:
                         f"{instruction} stores {name} in the image",
                         "Pass it at run time or use a build secret mount.",
                     ))
-        elif instruction == "ADD":
+        elif instruction in {"COPY", "ADD"}:
+            for source in credential_sources(argument):
+                findings.append(finding(
+                    "high",
+                    location,
+                    f"{instruction} puts {source} into the image",
+                    "Use a build secret mount, and list the file in .dockerignore.",
+                ))
             # With --checksum, Docker refuses a download that does not match.
-            if re.search(r"https?://", argument, re.I) and "--checksum=" not in argument:
+            if instruction == "ADD" and re.search(r"https?://", argument, re.I) and "--checksum=" not in argument:
                 findings.append(finding(
                     "medium",
                     location,

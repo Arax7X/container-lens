@@ -356,5 +356,30 @@ class ByteOrderMarkTests(unittest.TestCase):
             self.assertIn("Unpinned base image: ubuntu", evidence)
 
 
+class CredentialFileTests(unittest.TestCase):
+    def found(self, text):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "Dockerfile"
+            path.write_text("FROM alpine:3.20\n" + text, encoding="utf-8")
+            return [f["evidence"] for f in container_lens.audit_dockerfile(path)["findings"]
+                    if "into the image" in f["evidence"]]
+
+    def test_copied_credentials_are_reported(self):
+        self.assertEqual(self.found(
+            "COPY --chown=app .env /app/\n"
+            'COPY ["config/.env.production", "/app/.env"]\n'
+            "ADD keys/id_ed25519 package.json /root/\n"
+            "COPY .aws/credentials /root/.aws/credentials\n"), [
+                "COPY puts .env into the image",
+                "COPY puts config/.env.production into the image",
+                "ADD puts keys/id_ed25519 into the image",
+                "COPY puts .aws/credentials into the image"])
+
+    def test_ordinary_files_are_not_reported(self):
+        self.assertEqual(self.found(
+            "COPY . .\nCOPY .env.example /app/\nCOPY id_rsa.pub /root/\n"
+            "COPY certs/ca.pem config.json /etc/app/\nCOPY settings /app/.env\n"), [])
+
+
 if __name__ == "__main__":
     unittest.main()
