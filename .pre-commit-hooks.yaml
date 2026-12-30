@@ -1,0 +1,5 @@
+- id: container-lens
+  name: Check Dockerfiles
+  entry: container-lens
+  language: python
+  files: '(^|/)([^/]*\.)?(Dockerfile|Containerfile)(\.[^/]*)?$'

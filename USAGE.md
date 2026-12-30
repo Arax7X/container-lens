@@ -95,3 +95,17 @@ python3 container_lens.py --baseline baseline.json .
 ```
 
 Run both from the same folder, so the file names match.
+
+## As a pre-commit hook
+
+Add this to `.pre-commit-config.yaml`, then run `pre-commit autoupdate` to pin the newest commit:
+
+```yaml
+repos:
+  - repo: https://github.com/Arax7X/container-lens
+    rev: main
+    hooks:
+      - id: container-lens
+```
+
+By default it checks files matching `(^|/)([^/]*\.)?(Dockerfile|Containerfile)(\.[^/]*)?$`; set `files:` to change that.
