@@ -138,6 +138,15 @@ def audit_dockerfile(path: Path) -> dict:
             user = argument.strip()
             root_at = location if user.split(":")[0].lower() in {"root", "0"} else ""
         elif instruction in {"ENV", "ARG"}:
+            if instruction == "ENV" and re.search(
+                    r"\b(?:NODE_TLS_REJECT_UNAUTHORIZED[= ][\"']?0|PYTHONHTTPSVERIFY[= ][\"']?0"
+                    r"|GIT_SSL_NO_VERIFY[= ][\"']?(?:1|true))\b", argument, re.I):
+                findings.append(finding(
+                    "high",
+                    location,
+                    "ENV turns off certificate checking",
+                    "Fix the CA certificates; this setting stays on when the container runs.",
+                ))
             pairs = re.findall(r"([A-Za-z_][A-Za-z0-9_]*)=([^\s]+)", argument)
             # The older "ENV NAME value" form has no equals sign.
             older = re.match(r"([A-Za-z_][A-Za-z0-9_]*)\s+(\S.*)", argument)

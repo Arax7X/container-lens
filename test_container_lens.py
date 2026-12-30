@@ -381,5 +381,20 @@ class CredentialFileTests(unittest.TestCase):
             "COPY certs/ca.pem config.json /etc/app/\nCOPY settings /app/.env\n"), [])
 
 
+class CertificateSettingTests(unittest.TestCase):
+    def found(self, line):
+        with tempfile.TemporaryDirectory() as folder:
+            dockerfile = Path(folder) / "Dockerfile"
+            dockerfile.write_text("FROM alpine:3.20\n" + line + "\n")
+            return [f["evidence"] for f in container_lens.audit_dockerfile(dockerfile)["findings"]]
+
+    def test_settings_that_switch_checking_off_are_reported(self):
+        for line in ("ENV NODE_TLS_REJECT_UNAUTHORIZED=0", "ENV GIT_SSL_NO_VERIFY true",
+                     "ENV PYTHONHTTPSVERIFY=\"0\""):
+            self.assertIn("ENV turns off certificate checking", self.found(line), line)
+        self.assertNotIn("ENV turns off certificate checking",
+                         self.found("ENV NODE_TLS_REJECT_UNAUTHORIZED=1"))
+
+
 if __name__ == "__main__":
     unittest.main()
