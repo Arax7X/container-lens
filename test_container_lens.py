@@ -347,5 +347,14 @@ class SwitchTests(unittest.TestCase):
         self.assertTrue(secrets("ENV DB_PASSWORD=hunter2"))
 
 
+class ByteOrderMarkTests(unittest.TestCase):
+    def test_the_first_line_is_still_checked(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "Dockerfile"
+            path.write_bytes(b"\xef\xbb\xbfFROM ubuntu\r\nUSER app\r\n")
+            evidence = [f["evidence"] for f in container_lens.audit_dockerfile(path)["findings"]]
+            self.assertIn("Unpinned base image: ubuntu", evidence)
+
+
 if __name__ == "__main__":
     unittest.main()

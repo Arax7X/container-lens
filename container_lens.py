@@ -64,6 +64,8 @@ def instructions(lines):
 
 def audit_dockerfile(path: Path) -> dict:
     text = sys.stdin.read() if str(path) == "-" else path.read_text(encoding="utf-8", errors="replace")
+    # Some Windows editors start a file with a byte order mark, which would hide the first line.
+    text = text.removeprefix("\ufeff")
     lines = text.splitlines()
     findings = []
     user_declared = False

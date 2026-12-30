@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- A Dockerfile saved with a byte order mark no longer has its first line, usually `FROM`, skipped.
 - Switches such as `ENV ALLOW_EMPTY_PASSWORD=yes` and empty values such as `PASSWORD=''` are no longer reported as secrets.
 - Can run as a pre-commit hook.
 - `--write-baseline` and `--baseline` report only findings that are new.
