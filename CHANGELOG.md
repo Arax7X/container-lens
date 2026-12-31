@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- The `.dockerignore` check also covers `COPY [".", "/app"]`.
 - `COPY . .` without a `.dockerignore` next to the Dockerfile is reported.
 - `pip install --trusted-host` is reported.
 - `ENV` settings such as `NODE_TLS_REJECT_UNAUTHORIZED=0` are reported.

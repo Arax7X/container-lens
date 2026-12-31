@@ -414,6 +414,7 @@ class DockerignoreTests(unittest.TestCase):
     def test_copying_everything_without_an_ignore_file_is_reported(self):
         with tempfile.TemporaryDirectory() as folder:
             self.assertTrue(self.found(folder, "COPY . /app"))
+            self.assertTrue(self.found(folder, "COPY [\".\", \"/app\"]"))
             self.assertFalse(self.found(folder, "COPY src /app"))
             self.assertFalse(self.found(folder, "COPY --from=build . /app"))
             (Path(folder) / ".dockerignore").write_text(".git\n")

@@ -175,7 +175,8 @@ def audit_dockerfile(path: Path) -> dict:
                     f"{instruction} puts {source} into the image",
                     "Use a build secret mount, and list the file in .dockerignore.",
                 ))
-            parts = argument.split()
+            # The list form, COPY [".", "/app"], means the same as COPY . /app.
+            parts = [part.strip('[],"') for part in argument.split()]
             sources = [part for part in parts if not part.startswith("--")][:-1]
             if (str(path) != "-" and not any(part.startswith("--from=") for part in parts)
                     and any(source in (".", "./") for source in sources)
