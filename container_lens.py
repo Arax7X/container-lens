@@ -257,6 +257,13 @@ def audit_dockerfile(path: Path) -> dict:
                     "apt-get installs recommended packages too",
                     "Add --no-install-recommends for a smaller image.",
                 ))
+            if re.search(r"\bchmod\b[^|;&]*\s(?:[ug]*\+[rwx]*s[rwx]*\b|0?[2467][0-7]{3}\b)", argument):
+                findings.append(finding(
+                    "high",
+                    location,
+                    "RUN sets the setuid or setgid bit",
+                    "Do not ship programs that run as another user; drop the bit.",
+                ))
             # Installing the sudo package is not the same as running it.
             if re.search(r"(?:^|&&|\|\||[;|(])\s*(?:--\S+\s+)*sudo(?=\s)", argument):
                 findings.append(finding(
