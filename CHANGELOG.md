@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- git clone over http or git:// is reported.
 - Setting the setuid or setgid bit is reported.
 - Settings such as npm strict-ssl false are reported.
 - Account passwords set through chpasswd or passwd --stdin are reported.

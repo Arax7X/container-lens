@@ -264,6 +264,13 @@ def audit_dockerfile(path: Path) -> dict:
                     "RUN sets the setuid or setgid bit",
                     "Do not ship programs that run as another user; drop the bit.",
                 ))
+            if re.search(r"\bgit\s+(?:-\S+\s+)*clone\b[^|;&]*\s(?:http|git)://", argument):
+                findings.append(finding(
+                    "medium",
+                    location,
+                    "RUN fetches a repository without encryption",
+                    "Clone over https or ssh, so the code cannot be changed on the way.",
+                ))
             # Installing the sudo package is not the same as running it.
             if re.search(r"(?:^|&&|\|\||[;|(])\s*(?:--\S+\s+)*sudo(?=\s)", argument):
                 findings.append(finding(
