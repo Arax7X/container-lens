@@ -271,6 +271,13 @@ def audit_dockerfile(path: Path) -> dict:
                     "RUN fetches a repository without encryption",
                     "Clone over https or ssh, so the code cannot be changed on the way.",
                 ))
+            if re.search(r"\b(?:pip[0-9.]*|npm|yarn|pnpm)\s[^|;&]*(?:--(?:extra-)?index-url|\s-i|--registry)[= ]+[\"\']?http://(?!localhost|127\.0\.0\.1)", argument):
+                findings.append(finding(
+                    "medium",
+                    location,
+                    "RUN installs packages from an unencrypted index",
+                    "Use an https package index.",
+                ))
             # Installing the sudo package is not the same as running it.
             if re.search(r"(?:^|&&|\|\||[;|(])\s*(?:--\S+\s+)*sudo(?=\s)", argument):
                 findings.append(finding(
