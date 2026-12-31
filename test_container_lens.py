@@ -405,5 +405,20 @@ class TrustedHostTests(unittest.TestCase):
         self.assertIn("pip skips certificate checks for a trusted host", found)
 
 
+class DockerignoreTests(unittest.TestCase):
+    def found(self, folder, line):
+        dockerfile = Path(folder) / "Dockerfile"
+        dockerfile.write_text("FROM alpine:3.20\n" + line + "\n")
+        return any(".dockerignore" in f["evidence"] for f in container_lens.audit_dockerfile(dockerfile)["findings"])
+
+    def test_copying_everything_without_an_ignore_file_is_reported(self):
+        with tempfile.TemporaryDirectory() as folder:
+            self.assertTrue(self.found(folder, "COPY . /app"))
+            self.assertFalse(self.found(folder, "COPY src /app"))
+            self.assertFalse(self.found(folder, "COPY --from=build . /app"))
+            (Path(folder) / ".dockerignore").write_text(".git\n")
+            self.assertFalse(self.found(folder, "COPY . /app"))
+
+
 if __name__ == "__main__":
     unittest.main()

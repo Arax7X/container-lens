@@ -175,6 +175,18 @@ def audit_dockerfile(path: Path) -> dict:
                     f"{instruction} puts {source} into the image",
                     "Use a build secret mount, and list the file in .dockerignore.",
                 ))
+            parts = argument.split()
+            sources = [part for part in parts if not part.startswith("--")][:-1]
+            if (str(path) != "-" and not any(part.startswith("--from=") for part in parts)
+                    and any(source in (".", "./") for source in sources)
+                    and not (path.parent / ".dockerignore").is_file()
+                    and not Path(f"{path}.dockerignore").is_file()):
+                findings.append(finding(
+                    "low",
+                    location,
+                    f"{instruction} takes the whole folder and there is no .dockerignore",
+                    "Add a .dockerignore so that .git, .env and local files stay out of the image.",
+                ))
             # With --checksum, Docker refuses a download that does not match.
             if instruction == "ADD" and re.search(r"https?://", argument, re.I) and "--checksum=" not in argument:
                 findings.append(finding(

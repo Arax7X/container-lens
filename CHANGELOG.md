@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- `COPY . .` without a `.dockerignore` next to the Dockerfile is reported.
 - `pip install --trusted-host` is reported.
 - `ENV` settings such as `NODE_TLS_REJECT_UNAUTHORIZED=0` are reported.
 - Reports `COPY` and `ADD` of files that hold credentials, such as `.env` or an SSH private key.
