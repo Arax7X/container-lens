@@ -451,5 +451,20 @@ class BakedAccountPassword(unittest.TestCase):
             self.assertFalse(self.found(line), line)
 
 
+class SslSettingOff(unittest.TestCase):
+    def found(self, line):
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / 'Dockerfile'
+            path.write_text('FROM alpine:3.20\n' + line + '\n', encoding='utf-8')
+            report = container_lens.audit_dockerfile(path)
+        return any('tool setting' in f['evidence'] for f in report['findings'])
+
+    def test_it(self):
+        for line in ["RUN npm config set strict-ssl false", "RUN git config --global http.sslVerify false", "RUN echo sslverify=0 >> /etc/yum.conf"]:
+            self.assertTrue(self.found(line), line)
+        for line in ["RUN npm config set strict-ssl true", "RUN git config --global user.name x"]:
+            self.assertFalse(self.found(line), line)
+
+
 if __name__ == "__main__":
     unittest.main()

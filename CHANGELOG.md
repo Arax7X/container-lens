@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Settings such as npm strict-ssl false are reported.
 - Account passwords set through chpasswd or passwd --stdin are reported.
 - Packages installed with signature checks switched off are reported.
 - The `.dockerignore` check also covers `COPY [".", "/app"]`.

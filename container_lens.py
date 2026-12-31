@@ -239,6 +239,13 @@ def audit_dockerfile(path: Path) -> dict:
                     "RUN sets an account password that is written in the file",
                     "Do not give accounts a password in the image; run as a user without one.",
                 ))
+            if re.search(r"\bstrict-ssl[= ]+false\b|\bhttp\.sslVerify[= ]+false\b|\bsslverify\s*=\s*(?:false|0)\b", argument, re.I):
+                findings.append(finding(
+                    "high",
+                    location,
+                    "RUN turns off certificate checking in a tool setting",
+                    "Fix the CA certificates; the setting stays in the image.",
+                ))
             # Judge each apt-get command of a chain on its own.
             installs = [c for c in re.split(r"&&|\|\||;|\|", argument)
                         if re.search(r"\bapt(?:-get)?\s+(?:-\S+\s+)*install\b", c)]
