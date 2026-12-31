@@ -278,6 +278,13 @@ def audit_dockerfile(path: Path) -> dict:
                     "RUN installs packages from an unencrypted index",
                     "Use an https package index.",
                 ))
+            if re.search(r"\bcurl\b[^|;&]*\s(?:-u|--user)[ =]+[\"\']?[^\s:\"\'$]+:(?!\$)[^\s\"\']+|\bwget\b[^|;&]*\s--(?:http-|ftp-)?password[= ](?![\"\']?\$)\S+", argument):
+                findings.append(finding(
+                    "high",
+                    location,
+                    "RUN passes a password on the command line",
+                    "It stays in the image history; use a build secret mount.",
+                ))
             # Installing the sudo package is not the same as running it.
             if re.search(r"(?:^|&&|\|\||[;|(])\s*(?:--\S+\s+)*sudo(?=\s)", argument):
                 findings.append(finding(

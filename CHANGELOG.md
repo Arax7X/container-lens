@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Passwords on a curl or wget command line are reported.
 - Package indexes over plain http are reported.
 - git clone over http or git:// is reported.
 - Setting the setuid or setgid bit is reported.
