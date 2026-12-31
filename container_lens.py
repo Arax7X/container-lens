@@ -285,6 +285,13 @@ def audit_dockerfile(path: Path) -> dict:
                     "RUN passes a password on the command line",
                     "It stays in the image history; use a build secret mount.",
                 ))
+            if re.search(r"\bNOPASSWD\b[^;&]*?(?:>|\btee\s+(?:-a\s+)?)\s*/etc/sudoers|\bsed\s+-i[^|;&]*NOPASSWD[^|;&]*/etc/sudoers", argument):
+                findings.append(finding(
+                    "high",
+                    location,
+                    "RUN lets an account use sudo without a password",
+                    "Remove the NOPASSWD rule; run the task at build time as root instead.",
+                ))
             # Installing the sudo package is not the same as running it.
             if re.search(r"(?:^|&&|\|\||[;|(])\s*(?:--\S+\s+)*sudo(?=\s)", argument):
                 findings.append(finding(
