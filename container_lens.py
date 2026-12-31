@@ -225,6 +225,13 @@ def audit_dockerfile(path: Path) -> dict:
                     "pip skips certificate checks for a trusted host",
                     "Use a package index with a valid certificate and drop --trusted-host.",
                 ))
+            if re.search(r"--allow-unauthenticated\b|--allow-untrusted\b|--no-?gpg-?check\b|--skippgpcheck\b|\[trusted=yes\]|AllowUnauthenticated[= ]+[\"']?(?:true|1)", argument):
+                findings.append(finding(
+                    "high",
+                    location,
+                    "RUN installs packages without checking their signature",
+                    "Keep signature checks on and add the signing key of the repository.",
+                ))
             # Judge each apt-get command of a chain on its own.
             installs = [c for c in re.split(r"&&|\|\||;|\|", argument)
                         if re.search(r"\bapt(?:-get)?\s+(?:-\S+\s+)*install\b", c)]

@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Packages installed with signature checks switched off are reported.
 - The `.dockerignore` check also covers `COPY [".", "/app"]`.
 - `COPY . .` without a `.dockerignore` next to the Dockerfile is reported.
 - `pip install --trusted-host` is reported.

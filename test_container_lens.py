@@ -421,5 +421,20 @@ class DockerignoreTests(unittest.TestCase):
             self.assertFalse(self.found(folder, "COPY . /app"))
 
 
+class UnsignedPackages(unittest.TestCase):
+    def found(self, line):
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / 'Dockerfile'
+            path.write_text('FROM alpine:3.20\n' + line + '\n', encoding='utf-8')
+            report = container_lens.audit_dockerfile(path)
+        return any('signature' in f['evidence'] for f in report['findings'])
+
+    def test_it(self):
+        for line in ["RUN apk add --allow-untrusted x.apk", "RUN yum install -y --nogpgcheck x", "RUN apt-get install -y --allow-unauthenticated x"]:
+            self.assertTrue(self.found(line), line)
+        for line in ["RUN apk add --no-cache curl", "RUN yum install -y gpg"]:
+            self.assertFalse(self.found(line), line)
+
+
 if __name__ == "__main__":
     unittest.main()
