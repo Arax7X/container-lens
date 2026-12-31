@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Account passwords set through chpasswd or passwd --stdin are reported.
 - Packages installed with signature checks switched off are reported.
 - The `.dockerignore` check also covers `COPY [".", "/app"]`.
 - `COPY . .` without a `.dockerignore` next to the Dockerfile is reported.

@@ -232,6 +232,13 @@ def audit_dockerfile(path: Path) -> dict:
                     "RUN installs packages without checking their signature",
                     "Keep signature checks on and add the signing key of the repository.",
                 ))
+            if re.search(r"\|\s*(?:sudo\s+)?chpasswd\b|\bpasswd\b[^|;&]*--stdin", argument) and re.search(r"(?:echo|printf)\s+[^|]*:[^|$]+\|\s*(?:sudo\s+)?chpasswd|(?:echo|printf)\s+[^|$]+\|\s*passwd", argument):
+                findings.append(finding(
+                    "high",
+                    location,
+                    "RUN sets an account password that is written in the file",
+                    "Do not give accounts a password in the image; run as a user without one.",
+                ))
             # Judge each apt-get command of a chain on its own.
             installs = [c for c in re.split(r"&&|\|\||;|\|", argument)
                         if re.search(r"\bapt(?:-get)?\s+(?:-\S+\s+)*install\b", c)]
