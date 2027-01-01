@@ -149,6 +149,16 @@ def audit_dockerfile(path: Path) -> dict:
                 "MAINTAINER is deprecated",
                 "Use LABEL org.opencontainers.image.authors instead.",
             ))
+        if instruction == "ADD" and not argument.lstrip().startswith("["):
+            sources = [word for word in argument.split() if not word.startswith("--")][:-1]
+            # Unpacking an archive and fetching an address are the things only ADD does.
+            if sources and not any(re.search(r"://|^git@|\.(tar(\.\w+)?|tgz|tbz2?|txz)$|\$", s) for s in sources):
+                findings.append(finding(
+                    "low",
+                    location,
+                    "ADD is used to copy local files",
+                    "Use COPY, which does only what it says.",
+                ))
         if instruction == "FROM":
             parts = [word for word in argument.split() if not word.startswith("--")]
             if not parts:

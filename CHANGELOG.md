@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- ADD used to copy local files is reported.
 - The deprecated MAINTAINER instruction is reported.
 - A package list update in its own layer is reported.
 - EXPOSE 22 is reported.
