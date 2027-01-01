@@ -179,13 +179,6 @@ def audit_dockerfile(path: Path) -> dict:
                     "ADD is used to copy local files",
                     "Use COPY, which does only what it says.",
                 ))
-        if instruction == "RUN" and re.search(r"\b(?:echo|printf)\s+[\"']?[\w.-]+:[^$\s\"'|]+[\"']?\s*\|\s*(?:\S*/)?chpasswd\b", argument):
-            findings.append(finding(
-                "high",
-                location,
-                "RUN sets an account password written in the file",
-                "Do not give accounts passwords in an image; anyone with the image can read it.",
-            ))
         if instruction == "FROM":
             parts = [word for word in argument.split() if not word.startswith("--")]
             if not parts:
@@ -325,7 +318,7 @@ def audit_dockerfile(path: Path) -> dict:
                     "RUN installs packages without checking their signature",
                     "Keep signature checks on and add the signing key of the repository.",
                 ))
-            if re.search(r"\|\s*(?:sudo\s+)?chpasswd\b|\bpasswd\b[^|;&]*--stdin", argument) and re.search(r"(?:echo|printf)\s+[^|]*:[^|$]+\|\s*(?:sudo\s+)?chpasswd|(?:echo|printf)\s+[^|$]+\|\s*passwd", argument):
+            if re.search(r"\|\s*(?:sudo\s+)?(?:/usr/s?bin/)?chpasswd\b|\bpasswd\b[^|;&]*--stdin", argument) and re.search(r"(?:echo|printf)\s+[^|]*:[^|$]+\|\s*(?:sudo\s+)?(?:/usr/s?bin/)?chpasswd|(?:echo|printf)\s+[^|$]+\|\s*passwd", argument):
                 findings.append(finding(
                     "high",
                     location,

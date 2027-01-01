@@ -9,7 +9,7 @@
 - A pasted key or other very long word no longer makes the audit take minutes.
 - Redirected output on Windows no longer crashes on names with letters outside its codepage.
 - Cutting the output short, as with `| head`, no longer ends in an error.
-- Account passwords written in the build file are reported.
+- An account password written for `chpasswd` is reported once, not twice.
 - ADD used to copy local files is reported.
 - The deprecated MAINTAINER instruction is reported.
 - A package list update in its own layer is reported.
