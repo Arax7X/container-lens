@@ -23,9 +23,9 @@ DOWNLOAD_AND_RUN = re.compile(
     # curl ... | sh, also through sudo with options such as "sudo -E"
     r"\b(?:curl|wget)\b.*(?<!\|)\|(?!\|)\s*(?:sudo\s+(?:-\S+\s+)*)?" + SHELL +
     # bash <(curl ...)
-    r"|(?<![\w.-])" + SHELL + r"\s+<\(\s*(?:curl|wget)\b"
+    r"|(?<![\w.-])(?:ba|z|da)?sh\b\s+<\(\s*(?:curl|wget)\b"
     # sh -c "$(curl ...)"
-    r"|(?<![\w.-])" + SHELL + r"""\s+-[a-z]*c\s+["']?(?:\$\(|`)\s*(?:curl|wget)\b""",
+    r"""|(?<![\w.-])(?:ba|z|da)?sh\b\s+-[a-z]*c\s+["']?(?:\$\(|`)\s*(?:curl|wget)\b""",
     re.I,
 )
 

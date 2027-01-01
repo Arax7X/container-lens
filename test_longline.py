@@ -12,7 +12,7 @@ class LongLineTest(unittest.TestCase):
         # Keys and certificates pasted into a build file make words this long.
         with tempfile.TemporaryDirectory() as folder:
             path = Path(folder) / "Dockerfile"
-            path.write_text("FROM a:1\nRUN echo " + "a" * 300000 + "\nENV " + "B" * 300000 + "\n", encoding="utf-8")
+            path.write_text("FROM a:1\nRUN echo " + "a" * 300000 + "\nENV " + "B" * 300000 + "\nRUN " + "A=" * 150000 + "\n", encoding="utf-8")
             start = time.monotonic()
             with contextlib.redirect_stdout(io.StringIO()):
                 container_lens.main([str(path)])
