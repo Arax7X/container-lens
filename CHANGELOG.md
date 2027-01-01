@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Account passwords written in the build file are reported.
 - ADD used to copy local files is reported.
 - The deprecated MAINTAINER instruction is reported.
 - A package list update in its own layer is reported.
