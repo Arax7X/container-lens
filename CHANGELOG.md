@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Copying `server.key`, `private.key`, `tls.key` or `ssl.key` into the image is reported.
 - World-writable files are also found in `COPY --chmod=777` and in modes such as `666`, `a+rwX` and `o+w`.
 - A download piped into `python3 -`, `perl`, `ruby` or `node` is reported, like one piped into a shell.
 - `ONBUILD` steps such as `ONBUILD RUN curl ... | sh` are checked too.

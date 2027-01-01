@@ -88,6 +88,8 @@ def instructions(lines):
 
 # Files that nearly always hold a password, token or private key.
 CREDENTIAL_FILES = {"id_rsa", "id_dsa", "id_ecdsa", "id_ed25519", "privkey.pem", "key.pem",
+                    # Other *.key files are often public signing keys, so only these names count.
+                    "server.key", "private.key", "tls.key", "ssl.key",
                     ".netrc", ".git-credentials", ".npmrc", ".pypirc"}
 CREDENTIAL_PATHS = (".aws/credentials", ".docker/config.json", ".kube/config")
 
