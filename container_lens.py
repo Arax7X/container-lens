@@ -135,6 +135,13 @@ def audit_dockerfile(path: Path) -> dict:
                 f"{instruction} has a password written inside a URL",
                 "It stays in the image; pass the address at run time or use a build secret mount.",
             ))
+        if instruction == "RUN" and re.fullmatch(r"\s*(?:apt-get|apt)(?:\s+-\S+)*\s+update(?:\s+-\S+)*\s*", argument):
+            findings.append(finding(
+                "low",
+                location,
+                "Package list is updated in its own layer",
+                "Join it with the install in one RUN, or a cached old list gets used.",
+            ))
         if instruction == "FROM":
             parts = [word for word in argument.split() if not word.startswith("--")]
             if not parts:
