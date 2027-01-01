@@ -292,6 +292,13 @@ def audit_dockerfile(path: Path) -> dict:
                     "RUN lets an account use sudo without a password",
                     "Remove the NOPASSWD rule; run the task at build time as root instead.",
                 ))
+            if re.search(r"(?:^|[|;&]\s*)ssh-keygen\s+(?!-A\b)[^|;&]*-[tbfN]\b", argument):
+                findings.append(finding(
+                    "high",
+                    location,
+                    "RUN creates an SSH private key inside the image",
+                    "Everyone with the image gets the key; create it when the container starts.",
+                ))
             # Installing the sudo package is not the same as running it.
             if re.search(r"(?:^|&&|\|\||[;|(])\s*(?:--\S+\s+)*sudo(?=\s)", argument):
                 findings.append(finding(
