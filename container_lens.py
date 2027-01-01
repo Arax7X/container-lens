@@ -142,6 +142,13 @@ def audit_dockerfile(path: Path) -> dict:
                 "Package list is updated in its own layer",
                 "Join it with the install in one RUN, or a cached old list gets used.",
             ))
+        if instruction == "MAINTAINER":
+            findings.append(finding(
+                "low",
+                location,
+                "MAINTAINER is deprecated",
+                "Use LABEL org.opencontainers.image.authors instead.",
+            ))
         if instruction == "FROM":
             parts = [word for word in argument.split() if not word.startswith("--")]
             if not parts:
