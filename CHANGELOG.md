@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Report disabled SSH host key checking.
 - Report SSH keys created during the build.
 - Adding a NOPASSWD sudo rule is reported.
 - Passwords on a curl or wget command line are reported.

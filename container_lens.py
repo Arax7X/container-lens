@@ -299,6 +299,13 @@ def audit_dockerfile(path: Path) -> dict:
                     "RUN creates an SSH private key inside the image",
                     "Everyone with the image gets the key; create it when the container starts.",
                 ))
+            if re.search(r"(?i)\bStrictHostKeyChecking[ =]+no\b", argument):
+                findings.append(finding(
+                    "high",
+                    location,
+                    "RUN turns off SSH host key checking",
+                    "Add the server's key to known_hosts instead.",
+                ))
             # Installing the sudo package is not the same as running it.
             if re.search(r"(?:^|&&|\|\||[;|(])\s*(?:--\S+\s+)*sudo(?=\s)", argument):
                 findings.append(finding(
