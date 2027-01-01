@@ -92,6 +92,11 @@ CREDENTIAL_FILES = {"id_rsa", "id_dsa", "id_ecdsa", "id_ed25519", "privkey.pem",
 CREDENTIAL_PATHS = (".aws/credentials", ".docker/config.json", ".kube/config")
 
 
+# Permissions that let every account write: 777 or 666, and symbolic ones such as a+rwX or o+w.
+# 1777, as on /tmp, is not one of them.
+WORLD_WRITABLE = r"(?:0?[0-7]{2}[2367]|(?:[ugo]*o[ugo]*|a)\+[rxX]*w[rwxX]*)(?=[\s;&|\"'\]]|$)"
+
+
 def credential_sources(argument: str):
     """The files named by a COPY or ADD instruction that look like credentials."""
     words = [word for word in argument.split() if not word.startswith("--")]
@@ -246,6 +251,13 @@ def audit_dockerfile(path: Path) -> dict:
                         "Pass it at run time or use a build secret mount.",
                     ))
         elif instruction in {"COPY", "ADD"}:
+            if re.search(r"(?:^|\s)--chmod=" + WORLD_WRITABLE, argument):
+                findings.append(finding(
+                    "medium",
+                    location,
+                    f"{instruction} makes files writable by everyone",
+                    "Give ownership to the runtime user instead.",
+                ))
             for source in credential_sources(argument):
                 findings.append(finding(
                     "high",
@@ -290,7 +302,7 @@ def audit_dockerfile(path: Path) -> dict:
                     "RUN downloads without checking the certificate",
                     "Fix the CA certificates instead of turning the check off.",
                 ))
-            if re.search(r"\bchmod\b[^|;&]*\s(?:0?777|a\+rwx)\b", argument):
+            if re.search(r"\bchmod\b[^|;&]*\s[\"']?" + WORLD_WRITABLE, argument):
                 findings.append(finding(
                     "medium",
                     location,
