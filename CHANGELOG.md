@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Commands split over several lines inside a `RUN <<EOF` block are read as one, so they are no longer missed or misreported.
 - Report GIT_SSL_NO_VERIFY in RUN.
 - Report disabled SSH host key checking.
 - Report SSH keys created during the build.

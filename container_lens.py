@@ -36,13 +36,20 @@ def instructions(lines):
     """
     start, parts = 0, []
     heredoc, runs = "", False
+    # The same joining for the commands inside a heredoc.
+    inner_start, inner = 0, []
     for number, line in enumerate(lines, 1):
         stripped = line.strip()
         if heredoc:
-            if stripped == heredoc:
+            closed = stripped == heredoc
+            if closed:
                 heredoc = ""
             elif runs and stripped and not stripped.startswith("#"):
-                yield number, f"RUN {stripped}"
+                inner_start = inner_start or number
+                inner.append(stripped.removesuffix("\\").strip())
+            if inner and (closed or not stripped.endswith("\\")):
+                yield inner_start, "RUN " + " ".join(inner)
+                inner_start, inner = 0, []
             continue
         if not stripped or stripped.startswith("#"):
             continue
@@ -58,6 +65,9 @@ def instructions(lines):
             runs = bool(re.match(r"(?i)RUN\s+(?:--\S+\s+)*(?:(?:/bin/)?(?:ba|da|z)?sh\s+)?<<", text))
         yield start, text
         start, parts = 0, []
+    # A heredoc that is never closed still has its last command.
+    if inner:
+        yield inner_start, "RUN " + " ".join(inner)
     if parts:
         yield start, " ".join(parts)
 
