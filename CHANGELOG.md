@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Cutting the output short, as with `| head`, no longer ends in an error.
 - Account passwords written in the build file are reported.
 - ADD used to copy local files is reported.
 - The deprecated MAINTAINER instruction is reported.
