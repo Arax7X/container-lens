@@ -30,7 +30,7 @@ DOWNLOAD_AND_RUN = re.compile(
 )
 
 # scheme://user:password@host, as in postgres://app:pw@db/app
-URL_PASSWORD = re.compile(r"""[a-zA-Z][a-zA-Z0-9+.-]*://[^/\s:@"']*:([^/\s@"']+)@([^/\s:"'?;|&]*)""")
+URL_PASSWORD = re.compile(r"""(?<=[a-zA-Z0-9+.-])://[^/\s:@"']*:([^/\s@"']+)@([^/\s:"'?;|&]*)""")
 
 
 def has_url_password(text):
@@ -213,7 +213,7 @@ def audit_dockerfile(path: Path) -> dict:
                     "ENV turns off certificate checking",
                     "Fix the CA certificates; this setting stays on when the container runs.",
                 ))
-            pairs = re.findall(r"([A-Za-z_][A-Za-z0-9_]*)=([^\s]+)", argument)
+            pairs = re.findall(r"(?<![A-Za-z0-9_])([A-Za-z_][A-Za-z0-9_]*)=([^\s]+)", argument)
             # The older "ENV NAME value" form has no equals sign.
             older = re.match(r"([A-Za-z_][A-Za-z0-9_]*)\s+(\S.*)", argument)
             if instruction == "ENV" and older:
