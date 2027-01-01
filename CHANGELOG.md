@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- EXPOSE 22 is reported.
 - A password inside a URL, as in `postgres://app:pw@db`, is reported.
 - Commands split over several lines inside a `RUN <<EOF` block are read as one, so they are no longer missed or misreported.
 - Report GIT_SSL_NO_VERIFY in RUN.

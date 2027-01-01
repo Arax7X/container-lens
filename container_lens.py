@@ -160,6 +160,13 @@ def audit_dockerfile(path: Path) -> dict:
                     f"Unpinned base image: {image}",
                     "Pin the base image by an immutable digest or supported release tag.",
                 ))
+        elif instruction == "EXPOSE" and any(port.split("/")[0] == "22" for port in argument.split()):
+            findings.append(finding(
+                "medium",
+                location,
+                "EXPOSE opens the SSH port",
+                "Use docker exec to get a shell instead of running SSH in the container.",
+            ))
         elif instruction == "USER":
             user_declared = True
             user = argument.strip()
