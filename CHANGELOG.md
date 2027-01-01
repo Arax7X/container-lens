@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Report GIT_SSL_NO_VERIFY in RUN.
 - Report disabled SSH host key checking.
 - Report SSH keys created during the build.
 - Adding a NOPASSWD sudo rule is reported.

@@ -306,6 +306,13 @@ def audit_dockerfile(path: Path) -> dict:
                     "RUN turns off SSH host key checking",
                     "Add the server's key to known_hosts instead.",
                 ))
+            if re.search(r"\bGIT_SSL_NO_VERIFY=[\"\']?(?:1|true|yes)\b", argument):
+                findings.append(finding(
+                    "high",
+                    location,
+                    "RUN sets GIT_SSL_NO_VERIFY",
+                    "Fix the CA certificates instead of skipping the check.",
+                ))
             # Installing the sudo package is not the same as running it.
             if re.search(r"(?:^|&&|\|\||[;|(])\s*(?:--\S+\s+)*sudo(?=\s)", argument):
                 findings.append(finding(
