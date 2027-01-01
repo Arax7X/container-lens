@@ -28,6 +28,16 @@ DOWNLOAD_AND_RUN = re.compile(
     re.I,
 )
 
+# scheme://user:password@host, as in postgres://app:pw@db/app
+URL_PASSWORD = re.compile(r"""[a-zA-Z][a-zA-Z0-9+.-]*://[^/\s:@"']*:([^/\s@"']+)@([^/\s:"'?;|&]*)""")
+
+
+def has_url_password(text):
+    """A real password in an address: not a variable, a stand-in or one for a database on this machine."""
+    return any(not password.startswith(("$", "<", "{", "%s", "*"))
+               and host.lower() not in {"localhost", "127.0.0.1"}
+               for password, host in URL_PASSWORD.findall(text))
+
 
 def instructions(lines):
     """Yield (line_number, text), joining lines that end with a backslash.
@@ -118,6 +128,13 @@ def audit_dockerfile(path: Path) -> dict:
         instruction = words[0].upper()
         argument = words[1] if len(words) > 1 else ""
 
+        if instruction in {"ENV", "ARG", "RUN", "ADD"} and has_url_password(argument):
+            findings.append(finding(
+                "high",
+                location,
+                f"{instruction} has a password written inside a URL",
+                "It stays in the image; pass the address at run time or use a build secret mount.",
+            ))
         if instruction == "FROM":
             parts = [word for word in argument.split() if not word.startswith("--")]
             if not parts:

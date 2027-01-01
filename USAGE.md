@@ -31,7 +31,7 @@ python3 -m py_compile container_lens.py
 
 ## Newer checks
 
-Also flags secrets set with `ENV` or `ARG`, downloads that skip certificate checks, and `chmod 777`.
+Also flags secrets set with `ENV` or `ARG`, a password inside a URL such as `postgres://app:pw@db` (addresses on `localhost` are left alone), downloads that skip certificate checks, and `chmod 777`.
 
 ## In pipelines
 
