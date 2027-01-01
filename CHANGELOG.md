@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- A download piped into `python3 -`, `perl`, `ruby` or `node` is reported, like one piped into a shell.
 - `ONBUILD` steps such as `ONBUILD RUN curl ... | sh` are checked too.
 - A pasted key or other very long word no longer makes the audit take minutes.
 - Redirected output on Windows no longer crashes on names with letters outside its codepage.

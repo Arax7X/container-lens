@@ -25,7 +25,10 @@ DOWNLOAD_AND_RUN = re.compile(
     # bash <(curl ...)
     r"|(?<![\w.-])(?:ba|z|da)?sh\b\s+<\(\s*(?:curl|wget)\b"
     # sh -c "$(curl ...)"
-    r"""|(?<![\w.-])(?:ba|z|da)?sh\b\s+-[a-z]*c\s+["']?(?:\$\(|`)\s*(?:curl|wget)\b""",
+    r"""|(?<![\w.-])(?:ba|z|da)?sh\b\s+-[a-z]*c\s+["']?(?:\$\(|`)\s*(?:curl|wget)\b"""
+    # curl ... | python3 - runs the download too; "| python3 -c ..." or "| python3 x.py" only reads it.
+    r"|\b(?:curl|wget)\b.*(?<!\|)\|(?!\|)\s*(?:sudo\s+(?:-\S+\s+)*)?(?:\S*/)?(?:python[0-9.]*|perl|ruby|node)"
+    r"""(?:\s+-(?=\s|$|["'])|(?=["'])|\s*(?=$|[;&|)]))""",
     re.I,
 )
 
