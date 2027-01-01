@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- `ONBUILD` steps such as `ONBUILD RUN curl ... | sh` are checked too.
 - A pasted key or other very long word no longer makes the audit take minutes.
 - Redirected output on Windows no longer crashes on names with letters outside its codepage.
 - Cutting the output short, as with `| head`, no longer ends in an error.

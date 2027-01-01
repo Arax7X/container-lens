@@ -128,6 +128,15 @@ def audit_dockerfile(path: Path) -> dict:
         words = line.split(None, 1)
         instruction = words[0].upper()
         argument = words[1] if len(words) > 1 else ""
+        # ONBUILD keeps a step for images built on this one. What it does is judged the same,
+        # but its USER or HEALTHCHECK says nothing about this image.
+        onbuild = False
+        if instruction == "ONBUILD":
+            words = argument.split(None, 1)
+            if words and words[0].upper() in {"RUN", "COPY", "ADD", "ENV", "ARG"}:
+                onbuild = True
+                instruction = words[0].upper()
+                argument = words[1] if len(words) > 1 else ""
 
         if instruction in {"ENV", "ARG", "RUN", "ADD"} and has_url_password(argument):
             findings.append(finding(
@@ -244,7 +253,8 @@ def audit_dockerfile(path: Path) -> dict:
             # The list form, COPY [".", "/app"], means the same as COPY . /app.
             parts = [part.strip('[],"') for part in argument.split()]
             sources = [part for part in parts if not part.startswith("--")][:-1]
-            if (str(path) != "-" and not any(part.startswith("--from=") for part in parts)
+            # With ONBUILD the folder, and its .dockerignore, belong to the later build.
+            if (str(path) != "-" and not onbuild and not any(part.startswith("--from=") for part in parts)
                     and any(source in (".", "./") for source in sources)
                     and not (path.parent / ".dockerignore").is_file()
                     and not Path(f"{path}.dockerignore").is_file()):
