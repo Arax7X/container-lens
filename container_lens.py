@@ -330,6 +330,15 @@ def audit_dockerfile(path: Path) -> dict:
                     "RUN sets an account password that is written in the file",
                     "Do not give accounts a password in the image; run as a user without one.",
                 ))
+            # echo "//registry.npmjs.org/:_authToken=..." > .npmrc keeps the token in the layer.
+            token = re.search(r"_(?:authToken|auth|password)\s*=\s*[\"']?(?![$\"'\s<])[^\s\"';&|]+", argument)
+            if token or re.search(r"\bnpm\s+(?:config\s+)?set\s+\S*_(?:authToken|auth|password)[= ]+[\"']?(?![$\"'\s<])\S", argument):
+                findings.append(finding(
+                    "high",
+                    location,
+                    "RUN writes an npm token that is in the file",
+                    "It stays in the image; mount the .npmrc as a build secret.",
+                ))
             if re.search(r"\bstrict-ssl[= ]+false\b|\bhttp\.sslVerify[= ]+false\b|\bsslverify\s*=\s*(?:false|0)\b", argument, re.I):
                 findings.append(finding(
                     "high",
