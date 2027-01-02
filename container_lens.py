@@ -238,7 +238,8 @@ def audit_dockerfile(path: Path) -> dict:
                               and not value.lstrip("\"'").startswith("/")))
                 # An empty value holds nothing, and "yes" or "false" is only a switch.
                 switch = value.strip("\"'").lower() in {"", "true", "false", "yes", "no", "on", "off", "0", "1"}
-                if secret and not switch and words[-1] not in {"FILE", "PATH", "NAME", "URL", "TTL", "EXPIRY", "EXPIRATION", "TIMEOUT", "LENGTH", "POLICY", "ENDPOINT", "DIR"} and not value.startswith(("$", '"$')):
+                if secret and not switch and words[-1] not in {"FILE", "PATH", "NAME", "URL", "TTL", "EXPIRY", "EXPIRATION", "TIMEOUT", "LENGTH", "POLICY", "ENDPOINT", "DIR", "TYPE", "HEADER", "ENABLED"} and not value.startswith(("$", '"$')) \
+                        and not re.match(r"[\"']?/(var|run|etc|mnt|opt|srv|usr|secrets|vault|app|tmp|home)/", value):
                     findings.append(finding(
                         "high",
                         location,
