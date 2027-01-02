@@ -277,7 +277,10 @@ def audit_dockerfile(path: Path) -> dict:
                     "Add a .dockerignore so that .git, .env and local files stay out of the image.",
                 ))
             # With --checksum, Docker refuses a download that does not match.
-            if instruction == "ADD" and re.search(r"https?://", argument, re.I) and "--checksum=" not in argument:
+            # A repository pinned to a full commit cannot change either.
+            fetched = [word for word in argument.split()
+                       if re.match(r"(?i)https?://", word) and not re.search(r"\.git#[0-9a-f]{40}(?::|$)", word)]
+            if instruction == "ADD" and fetched and "--checksum=" not in argument:
                 findings.append(finding(
                     "medium",
                     location,

@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- `ADD` of a Git repository pinned to a full commit is no longer reported as an unchecked download.
 - A download piped to a shell through `env` or `sudo -u root` is reported.
 - Token mount paths and settings such as `TOKEN_TYPE`, `CSRF_TOKEN_HEADER` and `PASSWORD_AUTH_ENABLED` are no longer reported as secrets kept in the image.
 - Copying `server.key`, `private.key`, `tls.key` or `ssl.key` into the image is reported.
