@@ -20,8 +20,9 @@ def finding(severity: str, path: str, evidence: str, recommendation: str) -> dic
 
 SHELL = r"(?:\S*/)?(?:ba|z|da)?sh\b"
 DOWNLOAD_AND_RUN = re.compile(
-    # curl ... | sh, also through sudo with options such as "sudo -E"
-    r"\b(?:curl|wget)\b.*(?<!\|)\|(?!\|)\s*(?:sudo\s+(?:-\S+\s+)*)?" + SHELL +
+    # curl ... | sh, also through sudo with options such as "sudo -E" or "sudo -u root", or through env
+    r"\b(?:curl|wget)\b.*(?<!\|)\|(?!\|)\s*(?:sudo\s+(?:(?:-[ug]\s+\S+|-\S+)\s+)*)?"
+    r"(?:(?:/usr/bin/)?env\s+(?:(?:-\S+|\w+=\S*)\s+)*)?" + SHELL +
     # bash <(curl ...)
     r"|(?<![\w.-])(?:ba|z|da)?sh\b\s+<\(\s*(?:curl|wget)\b"
     # sh -c "$(curl ...)"
